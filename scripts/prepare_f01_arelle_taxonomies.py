@@ -40,9 +40,15 @@ REFERENCE = re.compile(
 def parts(url):
     value = urllib.parse.urlsplit(url)
     path = value.path.split("/")[1:]
+    historical_2009 = (
+        value.netloc == "taxonomies.xbrl.us"
+        and path[:2] == ["us-gaap", "2009"]
+        and len(path) >= 4
+        and path[-1].endswith(("-2009-01-31.xsd", "-2009-01-31.xml"))
+    )
     if (
         value.scheme not in {"http", "https"}
-        or value.netloc not in HOSTS
+        or (value.netloc not in HOSTS and not historical_2009)
         or value.query
         or not path
         or not all(filing.NAME.fullmatch(item) and ".." not in item for item in path)
