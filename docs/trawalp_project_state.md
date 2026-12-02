@@ -8,7 +8,7 @@ Der neue Canonical-A-V1-Pfad funktioniert für einen real verifizierten Sieben-E
 
 ## 2. Current Status
 
-**Aktualisiert am 01.12.2026 · Task 9.7.1.** Branch `SEC-integration`, HEAD `45617a1a2c592951ddb067eb69c0c7eea5eec1e8`, Implementierung im uncommitteten Arbeitsstand. Beim Start lag bereits eine lokale Änderung der HTTP-Budgets in `scripts/run_f01_task97.py` vor. Das reale Task-9.7-Abschlussmanifest vom 30.11.2026 weist `PARTIAL_BLOCKED` aus. Der dedizierte Recovery-Runner ist offline geprüft. Reale Recovery-Ergebnisse stehen aus. [Task-9.7-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task97-historical-sec-backfill-v1/reports/39ac8e390aa373f9129cf5db/manifest.json>) · [Recovery-Einstieg](../scripts/run_f01_task971.py)
+**Aktualisiert am 01.12.2026 · Task 9.8.** Branch `SEC-integration`, sauberer Ausgangs-HEAD `6739830acb7fbaaea5f875d22888570d8da6a6b8`, Implementierung im uncommitteten Arbeitsstand. Der reale Task‑9.7.1‑Abschluss meldet `COMPLETE_WITH_ACCEPTED_GAPS`. Der neue vollständig offline arbeitende Quality-Runner ist an synthetischen Fällen und realen Stichproben geprüft. Der 50er-Qualitätslauf folgt mit dem vorgesehenen Nutzeraufruf. [Recovery-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task971-recovery-v1/239f492fa819eb3b/manifest.json>) · [Quality-Einstieg](../scripts/run_f01_task98.py)
 
 | Gegenstand | Implementierung | Belegte Validierung | Freigabe oder Grenze |
 | --- | --- | --- | --- |
@@ -29,7 +29,8 @@ Der neue Canonical-A-V1-Pfad funktioniert für einen real verifizierten Sieben-E
 | Companyfacts Bulk-Staging | F01_D6_COMPANYFACTS_STAGING_V1 veröffentlicht. | SQLite-SHA-256 und 120.477 retrospektive Kandidaten bestätigt. | UNVERIFIED_COMPANYFACTS_RESEARCH_STAGING. Original-PIT und Canonical separat. |
 | Historische Readiness | AUDIT_COMPLETE_PLAN_ONLY | D.6 und SPY lesend inventarisiert. | Vollständiger technischer oder PIT-qualifizierter D.6-Start unbelegt. [Task-9.5-Audit](f01_task95_historical_data_readiness.md) |
 | Historische Beschaffung | Task 9.7 real `PARTIAL_BLOCKED` | 2.918 verifizierte Originalsets aus 2.952 erwarteten Filings. 2.334 vollständige Extraktionen einschließlich der Pilotfälle, 339 archivierte Reuses und 3.920.481 Rohbeobachtungen in den ausgewiesenen neuen Shards. | 245 verifizierte Filings ohne vollständige Extraktion und 34 fehlende Originalsets. [Task-9.7-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task97-historical-sec-backfill-v1/reports/39ac8e390aa373f9129cf5db/manifest.json>) |
-| Historische SEC-Recovery | Task 9.7.1 `IMPLEMENTED` | Real gebundener Plan für 279 Fälle und gezielte Offline-Tests. 16 exakte 2009er-URIs mit vollständiger Taxonomie-Closure belegt. | Reale selektive Extraktion, SEC-Retries und Coverage danach ausstehend. [Recovery-Einstieg](../scripts/run_f01_task971.py) |
+| Historische SEC-Recovery | Task 9.7.1 real `COMPLETE_WITH_ACCEPTED_GAPS` | 2.924 verifizierte Originalsets und 2.915 Filings mit Extraktionsevidenz aus 2.952 erwarteten Filings. Darunter 242 Reparaturen und 339 archivierte Reuses. | 37 zurückgestellte Fälle, davon 14 potenziell materielle Periodenlücken. [Recovery-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task971-recovery-v1/239f492fa819eb3b/manifest.json>) |
+| Historische Fundamentalqualität | Task 9.8 `IMPLEMENTED` | Gebundener SEC-Zeitraum 01.01.2010 bis 20.11.2026, fokussierte Regressionen und lesende Stichproben. | Die Qualifikationszahlen der ganzen Kohorte stehen aus. Der isolierte Export ist Research-Evidenz. Canonical und Trading setzen die jeweiligen Freigaben voraus. [Quality-Einstieg](../scripts/run_f01_task98.py) |
 | Produktiver Cutover | `PLANNED` als gesonderte Entscheidung | `UNKNOWN` | `BLOCKED`; V2-D `NOT_RELEASED` |
 
 Die letzten vorhandenen Real-Gates wurden für diese Baseline nicht erneut gestartet. Der aktuelle Betriebszustand eines eventuell extern betriebenen Journals oder Brokerkontos ist `UNKNOWN`. [Freigabematrix](</G:/TraWalpResearch/import-artifacts/f01-project-state-baseline-v1/status_matrix.csv>) · [Acceptance V2](f01_acceptance_v2.md) · [Observation-Gate](../reports/shadow_pre_inception_final_audit.md)
@@ -56,6 +57,7 @@ Historische Strategieaussagen setzen geprüfte Inputs und einen dokumentierten U
 | Historische Readiness | [Task-9.5-Audit](f01_task95_historical_data_readiness.md) | Gebundene Quellen → Offline-Coverage und Gap-Katalog → separat autorisierbare Beschaffungsblöcke. |
 | Beschaffung und Reuse | [Runner](../scripts/run_f01_historical_acquisition.py) | Gebundener 9.5-Plan → Offline-Evidence, Coverage und neuer Preflight je Block → separat autorisierte SEC-/SPY-Operation mit Checkpoint → lokale Original-/DTS-/Accounting-Evidenz. Canonical-Import folgt einem eigenen Vertrag. |
 | Historische SEC-Recovery | [One-Shot](../scripts/run_f01_task971.py), [Quellen](../scripts/f01_task971_sources.py), [Coverage](../scripts/f01_task971_coverage.py) | Task-9.7-Reports und Original-Receipts → Lückenplan → lokaler Cache plus exakte Release-Bindungen → selektiver Arelle-Worker und versionsgebundene Checkpoints → Coverage für 50 CIKs nach Periodenjahr mit Filing-Jahr, DEI-Geschäftsjahr und Acceptance. Der erste Audit liest die vorhandenen Shards einschließlich der archivierten Reuses. Ein abgeschlossener Resume prüft das Berichtsmanifest. |
+| Historische Fundamentalqualität | [One-Shot](../scripts/run_f01_task98.py), [Evidenz](../scripts/f01_task98_evidence.py), [Klassifikation](../scripts/f01_task98_quality.py), [Berichte](../scripts/f01_task98_reports.py) | Recovery-/Filing-Manifeste plus exakte Accounting-Entscheidungen → ein Shard pro Verarbeitungseinheit → SQLite-Transaktion je Filing → versionierter SQLite-Export und Coverage-Berichte. Vorhandene E.13-Sessionproben werden im historisch gebundenen Scope übernommen. |
 
 Der aktive produktive Pfad und das E.11-Research-Paket teilen Teile der Fachlogik. Die operative Readiness und Provenienz jeder Datenquelle bleiben separate Verträge. [Code-Inventar mit SHA-256](</G:/TraWalpResearch/import-artifacts/f01-project-state-baseline-v1/architecture_inventory.json>)
 
@@ -95,6 +97,8 @@ Der aktive produktive Pfad und das E.11-Research-Paket teilen Teile der Fachlogi
 - **Wartung:** D.9 erstellte Repository-/Storage-Inventar, Dependency-Graph und Cleanup-Manifest. D.11 entfernte den ausschließlich migrationsbezogenen Rehearsal-Code und verlagerte gemeinsame Research-Fingerprints. [D.9 Abschluss](</G:/TraWalpResearch/import-artifacts/f01-comprehensive-audit-20261123-v1/final_audit.md>) · [Retirement](f01_legacy_migration_retirement.md)
 
 ## 7. SEC, Arelle & Fundamental Research
+
+**Task 9.8.** Der neue Offline-Export behält numerische Kandidaten, fehlende Werte und Kontextkonflikte mit Originalreferenz und exaktem Dezimaltext. Eine Accounting-Qualifikation erfordert eine gebundene V1-Entscheidung, einen archivierten Review oder die exakte Übereinstimmung von Shard-Beleg, E.10-Referenz und E.11-Research-Bestand. Der E.13-Import der publizierten Sessionproben bleibt auf deren gebundenen Scope beschränkt. Für FCF, Debt, EBITDA und ROIC gibt es keine neuen Syntheseregeln. Companyfacts-Staging enthält retrospektive Vergleichsevidenz und dient hier nicht als Quelle für historische Werte. [Quality-Einstieg](../scripts/run_f01_task98.py)
 
 **Tasks 9.7 und 9.7.1.** Vom gebundenen realen Abschluss sind 279 Fälle offen. 229 benötigen 16 verschiedene XBRL-US-URIs der Ausgabe vom 31.01.2009, sieben zwei FASB-Supplement-Schemas von 2022 Q3 und sechs einen begrenzten SEC-Retry. Acht weitere Filings melden fehlende Inline-XBRL-Referenzziele und eines fehlende `ix:resources`. 28 gebundene Amendments, davon 15 10-K/A und 13 10-Q/A, bleiben in der manuellen Review-Liste. Für NKE, COST und ORCL sind elf Originalsets mit Periodenende 2010 erneut gegen ihre Receipts geprüft. ORCL hat außerdem ein separates 10-Q/A zum 31.08.2010. [Task-9.7-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task97-historical-sec-backfill-v1/reports/39ac8e390aa373f9129cf5db/manifest.json>) · [XBRL US 2009](https://xbrl.us/xbrl-taxonomy/2009-us-gaap/) · [SEC-Referenz für FASB 2022 Q3](https://www.sec.gov/data-research/standard-taxonomies/security-based-swap-data-repositories)
 
@@ -154,6 +158,8 @@ Der gebundene V2-Bericht nennt 2.618 PIT-/Accounting-Vergleiche, zwölf unverän
 
 ## 10. Historical Security & PIT Correctness
 
+**Task 9.8.** Die Sicht `pit_as_filed` verlangt Accounting-Qualifikation, die eigene Originalberichtsperiode und gebundene Acceptance. Für eine Abfrage muss der UTC-Stichtag mit Mikrosekunden im SEC-Quellenhorizont und im Intervall `visible_from <= decision_at < visible_until` liegen. Eine offene Obergrenze gilt bis zum gebundenen Quellenende. Neue Filing-Versionen oder widersprechende, später veröffentlichte Vergleichswerte begrenzen das Intervall. Veröffentlichte Werte aus späteren Filings behalten ihren eigenen Zeitstempel. Markt-, Security- und Trading-Eignung liegen außerhalb dieses Nachweises. [Quality-Einstieg](../scripts/run_f01_task98.py)
+
 **Task 9.6.** Die neue Sicht findet 2.555 DEI-Cover-Shares-Kandidaten in 659 Emittenten-Jahren. Share-Class- und Reporting-Scope bleiben zu prüfen. Die Diagnose findet keine hinreichende Folge von vier direkten, zeitlich zusammenpassenden OCF-Quartalen unter ihren Regeln. Staging-TTM, Debt-Synthesen, Quality/Valuation-Zusammensetzung und Handelbarkeit bleiben von Original- und PIT-Nachweisen abhängig.
 
 **Task 9.5.** Für die D.6-Erweiterung ist kein vollständiger technischer oder PIT-qualifizierter C1-Start belegt. Die 92 datierten Security-Zeugen tragen keine durchgehende Epoch- oder Corporate-Action-Freigabe. Die U0-Rekonstruktion 2022–2026 bleibt separat gebunden. [Task-9.5-Audit](f01_task95_historical_data_readiness.md)
@@ -202,8 +208,8 @@ Die [Task-Timeline](</G:/TraWalpResearch/import-artifacts/f01-project-state-base
 | P0 | **Kapazität der neuen Lineage.** Task 9 erfasste 190.956.511.232 freie Bytes auf G: und 127.081.201.664 auf F:. Physische Trennung und Restore-Fähigkeit von F: brauchen eine eigene Prüfung. |
 | Historisch | **G0–G6-Reproduzierbarkeit.** Alte Bindungen und Resultate bleiben dokumentiert. Prüfungen mit entfernten Originaldatenbankbytes sind lokal nicht mehr ausführbar. |
 | Historisch | **Reale G5-Abnahme.** Der historische 8F.3C-Gate bleibt unbelegt. Die neue Lineage braucht ihre eigene Receipt-/Resume-Abnahme. |
-| P1 | **Original-Accessions.** Task 9.7 weist 34 fehlende Originalsets aus. In den sechs HTTP-Fällen sind die SEC-Listings lokal verifiziert. Daraus ergeben sich 19 fehlende Dokumente mit jeweils höchstens zwei zusätzlichen HTTP-Versuchen im Recovery-Lauf. Für 28 Amendments bleiben die Auswahl der gültigen Reporting-Version und historische Sichtbarkeit gesondert zu prüfen. [Recovery-Einstieg](../scripts/run_f01_task971.py) |
-| P1 | **Historische DTS und Extraktion.** Der Resolver kann die geprüften 2009er- und Q3-Bestandteile binden. Ob alle davon abhängigen Originale extrahiert werden können, zeigt der reale Recovery-Lauf. Die neun weiteren Inline-XBRL-Fälle benötigen zusätzliche Evidenz für eine sichere Reparatur. [Task-9.7-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task97-historical-sec-backfill-v1/reports/39ac8e390aa373f9129cf5db/manifest.json>) |
+| P1 | **Zurückgestellte SEC-Fälle.** 28 Amendments brauchen eine eigene Versions- und Sichtbarkeitsprüfung. Neun Inline-XBRL-Fälle bleiben als komplexe technische Lücken dokumentiert. Task 9.8 berücksichtigt die 14 potenziell materiellen Fälle mit den bereits verfügbaren Originalbelegen. [Recovery-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task971-recovery-v1/239f492fa819eb3b/manifest.json>) |
+| P1 | **Historische Fundamentalqualität.** Der reale 50er-Lauf muss die Accounting- und PIT-Coverage nach Definition, Periode und Messzeitpunkt quantifizieren. Für die eigenen 2010er Perioden der drei Kontrollfirmen fand die Stichprobe keine gebundene Accounting-Qualifikation. [Quality-Einstieg](../scripts/run_f01_task98.py) |
 | P0 | **Accounting-Lücken.** CAT-DTS und OCF, ACN Issuer Shares, NVDA PPE-only, Debt/ROIC sowie betroffene Filing-Versionen mit passenden Quellen klären. |
 | P0 | **Provider- und Speicherrechte.** Kostenfreien Alpaca-Scope, Archive-Rights und konkreten authorized Batch dokumentieren. |
 | P0 | **SIP und Warm-up.** SPY, 300 Mindest-/320 Ladevorlaufsessions und nach Security qualifizierte Daily-Lücken schließen. Geeignete Quellen vor 2016 und aktuelle Rechte bleiben unklar. |
@@ -235,8 +241,8 @@ Die [Task-Timeline](</G:/TraWalpResearch/import-artifacts/f01-project-state-base
 | 0 | P0 **Task 9.6 Offline-Meilenstein** | Quellenabgleich, Shares-Diagnose, SEC- und SPY-Preflights veröffentlicht. [Task-9.6-Manifest](</G:/TraWalpResearch/import-artifacts/f01-task96-historical-acquisition-v1/81950c9139bb87880983c70bd1f89e6d2260ed7880c6583191b0209d6c90fa7e/manifest.json>) | Keine Provideranfrage. |
 | 1 | P0 **Erster autorisierter SPY-Block** | Historische SIP/all-Berechtigung, Aufbewahrung und Backup klären. 2016er Block mit Rohseiten und Checkpoints ausführen. [Task-9.6-Runbook](f01_task96_historical_acquisition_runbook.md) | Separate Genehmigung. |
 | 2 | P0 **Task 9.6 Security und Issuer-Daily** | Epochen, Actions und Exits klären. Daily-Plan darauf begrenzen. [Task-9.5-Audit](f01_task95_historical_data_readiness.md) | Separate Autorisierung je Datenblock. |
-| 3 | P1 **Gezielte SEC-Recovery ausführen** | Auf den realen Task-9.7-Abschluss mit 279 offenen Fällen folgt der Aufruf von `scripts/run_f01_task971.py`. Abschlussmanifest, technische Repairs, akzeptierte und materielle Restlücken sowie Coverage von NKE, COST und ORCL für 2010 prüfen. [Recovery-Einstieg](../scripts/run_f01_task971.py) | Expliziter One-Shot-Aufruf. Research-Scope anhand der berichteten Perioden und benötigten Kennzahlen festlegen. |
-| 4 | P1 **Isolierten 50er-Aufbau und fachliche Qualifikation** | SEC/Arelle/Accounting wiederverwenden, eigene Canonical-Lineage und Marktshards prüfen, E.13-Erweiterung und reproduzierbaren PIT-Join abnehmen. | Neue Datenbank-/Import- und Review-Freigabe. Bereits vorhandene Evidenz offline prüfen. |
+| 3 | P1 **50er-Qualitätslauf ausführen** | Task 9.8 verarbeitet den realen Recovery-Bestand offline. Abschlussmanifest, isolierten SQLite-Export, Kennzahlabdeckung und die zeitpunktabhängige Kohortengröße abnehmen. [Quality-Einstieg](../scripts/run_f01_task98.py) | One-Shot-Research-Output. Accounting und PIT anhand gebundener Evidenz prüfen. |
+| 4 | P1 **Research-Scope und spätere Strategie festlegen** | Aus den 9.8-Matrizen vergleichbare Definitionen und Zeiträume für Advanced Statistical Screening wählen. Historische Security, Marktshards und den PIT-Join separat abnehmen. | Strategieentwicklung, erweiterte E.13-Qualifikation und möglicher Canonical-Import folgen eigenen Aufträgen und Freigaben. |
 | 5 | P1 **Strategien und operative Entscheidung** | Erforderliche Coverage und Universe/PIT bestanden. Fixierte A–F-/F-Scopes, costs, echtes neues OOS/Robustheit, auf spätere Readiness begrenzter Entscheidungsauftrag. | Kein Replay oder Betrieb ohne separaten Scope und Gates. |
 
 ## 16. Decisions & Superseded Approaches
@@ -439,6 +445,20 @@ Historische Task-IDs und Commit-/Auditbindungen stehen in der [vollständigen Ti
 - **Nächster Schritt:** `.\.venv\Scripts\python.exe -B scripts/run_f01_task971.py` ausführen und die erzeugte Coverage für den nächsten Research-Scope abnehmen.
 - **Evidenz:** [Runner](../scripts/run_f01_task971.py) · [Tests](../tests/test_f01_task971.py) · [Gebundenes Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task97-historical-sec-backfill-v1/reports/39ac8e390aa373f9129cf5db/manifest.json>). Der Recovery-Lauf publiziert unter `G:/TraWalpResearch/import-artifacts/f01-task971-recovery-v1`.
 
+#### Task 9.8 – Historical Fundamental Quality Qualification & Research Readiness
+
+- **Datum:** 2026-12-01
+- **Git-Stand:** `SEC-integration` bei `6739830acb7fbaaea5f875d22888570d8da6a6b8`, sauberer Ausgangsstand. Implementierung uncommittet.
+- **Status:** COMPLETED im Implementierungs- und Stichprobenscope. Der reale vollständige Qualitätslauf steht aus.
+- **Ziel:** Originalfundamentals nach Accounting-Semantik und historischer Sichtbarkeit beurteilen und einen isolierten Research-Export vorbereiten.
+- **Änderungen:** Task 9.8 bindet den Task‑9.7.1‑Abschluss sowie bestehende V1-, E.11- und E.13-Evidenz. Der Runner persistiert atomar pro Filing und publiziert SQLite, Coverage, Missingness, Konflikte, PIT-Intervalle und Readiness im versionierten Research-Pfad. Für historische Sichtbarkeit zählen originale Acceptance-Bindungen und der Prüfzeitpunkt. Für die fachliche Auswahl zählen die bestehenden gebundenen Zulassungen.
+- **Tests:** 27 fokussierte Offline-Tests mit synthetischem Ende-zu-Ende-Lauf, Zeitgrenzen, Abbruch-/Resume und gezielter Quellinvalidierung bestanden. Reale Stichprobe im Speicher mit gesperrten Sockets und SQLite-Konsistenzprüfung. Ruff und `git diff --check` bestanden.
+- **Ergebnis:** Recovery-Manifest `7333336577cb4c9ae1ee2d7e8a00ee892d113185a5215f8d1d7c10f9621603cc` mit 2.915 Extraktionen, 37 akzeptierten und 14 potenziell materiellen Lücken bestätigt. Das höchste gebundene Filing-Datum ist der 20.11.2026. In elf 2010er Kontrollfilings wurden 227 relevante Beobachtungen ihrer eigenen Periode erfasst. Davon haben 184 einen belegten historischen Veröffentlichungszeitpunkt und keine eine gebundene Accounting-Qualifikation. Das Oracle-Amendment vom 31.08.2010 bleibt offen. Zwei manuelle und zwei automatisiert archivierte NKE-Zulassungen sowie zehn E.11-Qualifikationen wurden in zusätzlichen Stichproben erkannt.
+- **Neue Blocker:** Die Kennzahlen und Serien mit hinreichender Evidenz für konkrete statistische Analysen lassen sich erst nach dem vollständigen Qualitätslauf abnehmen. Historische Security-, Markt- und Trading-Eignung brauchen separate Belege.
+- **Geschlossene Blocker:** Der reale technische Recovery-Abschluss ist gebunden. Der Offline-Export und seine getrennten Accounting- und PIT-Sichten sind implementiert und fokussiert geprüft.
+- **Nächster Schritt:** `.\.venv\Scripts\python.exe -B scripts/run_f01_task98.py` ausführen und Readiness nach Kennzahl, Definition, Periode und verfügbarem Kohortenumfang prüfen.
+- **Evidenz:** [Runner](../scripts/run_f01_task98.py) · [Tests](../tests/test_f01_task98.py) · [Recovery-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task971-recovery-v1/239f492fa819eb3b/manifest.json>). Der vollständige Lauf publiziert unter `G:/TraWalpResearch/import-artifacts/f01-task98-fundamental-quality-v1`.
+
 ## 18. Evidence & Source Index
 
 | Thema | Maßgebliche Quellen |
@@ -456,6 +476,7 @@ Historische Task-IDs und Commit-/Auditbindungen stehen in der [vollständigen Ti
 | Task 9.6.2 One-Shot | [Einstieg](../scripts/run_f01_task962.py), [Tests](../tests/test_f01_task962.py) |
 | Task 9.7 SEC-Backfill | [Einstieg](../scripts/run_f01_task97.py), [Tests](../tests/test_f01_task97.py). Laufberichte entstehen unter `G:/TraWalpResearch/import-artifacts/f01-task97-historical-sec-backfill-v1`. |
 | Task 9.7.1 SEC-Recovery | [Einstieg](../scripts/run_f01_task971.py), [Tests](../tests/test_f01_task971.py), [XBRL-US-Release](https://xbrl.us/xbrl-taxonomy/2009-us-gaap/), [SEC-Referenz für Q3](https://www.sec.gov/data-research/standard-taxonomies/security-based-swap-data-repositories). |
+| Task 9.8 Fundamentalqualität | [Einstieg](../scripts/run_f01_task98.py), [Tests](../tests/test_f01_task98.py), [Recovery-Abschluss](</G:/TraWalpResearch/import-artifacts/f01-task971-recovery-v1/239f492fa819eb3b/manifest.json>). |
 | G0–G6 historisch | [Copy-Preparation](f01_migration_preparation_script.md), [G3](f01_migration_rehearsal_script.md), [G4–G6 V1](f01_migration_acceptance_script.md), [Acceptance V2](f01_acceptance_v2.md), [Approval](f01_acceptance_v2_approval.json) |
 | SEC, Arelle, Canonical und E.13 | [Bulk](f01_sec_bulk_download.md), [Filing](f01_original_filing_evidence.md), [Pilotimport](f01_sec_bulk_pilot_import.md), [E.13](../reports/f01_canonical_research_reader_audit.md), [E.5](../reports/f01_historical_pit_qualification_audit.md) |
 | Historical Market und Security | [D.6](../reports/f01_historical_security_50_issuer_preflight_audit.md), [D.7](../reports/f01_historical_market_feasibility_audit.md), [D.8](f01_alpaca_historical_sip_coverage.md), [U1](../reports/f_u1_research_parked_status.md) |
@@ -471,8 +492,7 @@ Die D.10-Baseline prüfte die fünf kleinen Originalseals gegen V2. Historische 
 
 ## 20. Next Recommended Task
 
-**Historischen SEC-Backfill starten.** `.\.venv\Scripts\python.exe -B scripts/run_f01_task97.py`
-beginnt mit dem 24er-Pilot und setzt nach erfolgreicher Pilotprüfung automatisch fort. Derselbe
-Aufruf setzt nach einer Pause bei den gebundenen Receipts und Shards fort. Der SPY-Block 2016
-und historische Security-Epochen haben eigene Freigabe- und Evidenzschritte.
-[Backfill-Einstieg](../scripts/run_f01_task97.py)
+**Historische Fundamentalqualität abnehmen.** `.\.venv\Scripts\python.exe -B scripts/run_f01_task98.py`
+erstellt offline den versionierten Research-Export. Die Readiness-Matrix und Missingness je
+Kennzahl und Periode dienen der Scope-Auswahl für spätere statistische Analysen.
+[Quality-Einstieg](../scripts/run_f01_task98.py)
