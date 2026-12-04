@@ -1,0 +1,63 @@
+# Task 10.0 · Champion F SEC Research Baseline
+
+Der Offline-Preflight bindet Task 9.8, Task 9.8.1 und den PIT-Vertrag aus
+Task 9.8.3. Er prüft beide Qualitätsmodi und veröffentlicht Datenabdeckung
+und Ausführungsbereitschaft. Ein nicht gestarteter Backtest ist in der
+Ausgabe als `NOT_EXECUTED` ausgewiesen.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/run_f01_task100.py
+```
+
+Der explizite Backtest-Aufruf verwendet standardmäßig `strict` und den
+historischen Zeitraum bis einschließlich 12.08.2026. Der Preflight muss
+für die gewählte Kombination ein auswertbares Fenster liefern.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/run_f01_task100.py --run --quality strict --market-manifest 'G:\Research\qualified-scope\manifest.json'
+.\.venv\Scripts\python.exe -B scripts/run_f01_task100.py --run --quality expanded-research --period holdout --market-manifest 'G:\Research\qualified-scope\manifest.json'
+```
+
+Der Auswertungszeitraum ist je Modus und Periode das längste zusammenhängende
+Fenster mit demselben qualifizierten Security-Universum, vollständigen Daily-Bars
+und mindestens einer Firma mit berechenbaren Pflichtinputs pro Session.
+Ein früherer Start bricht Gleichstand. Ein bestandener Score- oder Entry-Grenzwert
+ist dafür unerheblich. Die 320-Bar-Historie umfasst die aktuelle Bar. Ein
+unterbrochener Vorlauf wird von der nächsten belegten Session aus neu gezählt.
+Benchmark SPY erscheint nur bei demselben Session-Zeitraum mit vollständiger
+qualifizierter Evidenz. Der Holdout beginnt nach dem 12.08.2026.
+
+## Gebundener Markt- und Security-Eingang
+
+Ein vorhandener unabhängig geprüfter Snapshot kann als lokales Markt-Bundle
+angegeben werden. Das Bundle behält die Quellenbindung und enthält drei Dateien.
+
+| Datei | Vertrag |
+|---|---|
+| `manifest.json` | `contract` ist `F01_CHAMPION_SEC_DAILY_MARKET_REVIEW_V1`. `purpose` ist `RESEARCH_ONLY`. `provider`, `feed`, `adjustment` und `timeframe` sind `alpaca`, `sip`, `all` und `1d`. `requested_start` und `requested_end` binden den angefragten Zeitraum. `independent_review_reference` benennt den Prüfbeleg. `files` enthält die SHA-256-Werte von `universe.json` und `daily_bars.csv`. Die Flags `canonical_import_authorized`, `pit_trading_authorized`, `strategy_or_trading_authorized` und `historical_universe_survivorship_verified` stehen auf `false`. |
+| `universe.json` | Liste mit `company` nach `CompanyIdentity` und `epoch` nach `SymbolIdentityEpoch.record()`. `security_type` ist `COMMON_STOCK` oder für SPY `ETF_BENCHMARK`. `listing_status` ist `VERIFIED_LISTING_AND_EXIT_BOUNDS`. `actions_status` ist `VERIFIED_PRICE_EPS_SHARES_AND_EVENT_COVERAGE`. `actions_reference` bindet den Nachweis für Listing-Wechsel, Delistings, Mergers, Splits, Dividenden und den gemeinsamen Adjustierungsmaßstab von Preisen, EPS und Shares. |
+| `daily_bars.csv` | Spalten `symbol,session,security_id,source_reference,timestamp,open,high,low,close,volume`. `security_id` entspricht exakt der stabilen Identität der Security-Epoche. `timestamp` trägt die Zeitzone. Jede innerhalb des Scopes verwendete Bar hat eine Quellenreferenz, zuverlässige OHLC-Werte und positives Handelsvolumen. |
+
+Ein punktueller Symbol-/CIK-Beleg, ein heute aktives Tickerlabel oder eine
+technisch gültige OHLC-Bar reicht als historischer Security-Nachweis nicht aus.
+Der geprüfte Scope braucht die gesamte verwendete Warm-up-, Handels- und
+Ausführungsperiode. Die feste 50er-Kohorte belegt keine survivorship-freie
+historische Grundgesamtheit. Ein Task-9.9-Filing allein erweitert sie nicht.
+
+## SEC-Qualifikationsstufen
+
+`strict` akzeptiert bestehende qualifizierte Task-9.8-Originale mit einem
+belegten Veröffentlichungs- und Versionsintervall. `expanded-research` nimmt
+zusätzliche Task-9.8.1-Regelwerte nur innerhalb derselben PIT-Grenzen auf.
+Der Adapter hält unvereinbare Definitionsreihen und widersprüchliche
+Versionen zurück. Die Originalbeobachtungen werden nach dem XNYS-Schluss
+und der belegten Acceptance ausgewählt. Erst danach berechnen der vorhandene
+Screener und die bestehende Engine TTM, Peers, Scores, T+1 und C1.
+
+Die aktuelle Ausgabe liegt unter
+`G:/TraWalpResearch/import-artifacts/f01-task100-champion-sec-rebaseline-v1`.
+Ein erneuter Aufruf mit identischer Eingangsbindung prüft und verwendet die
+vorhandenen Reports. Ein erfolgreicher Backtest trägt eine eigene Baseline-ID
+und einen Verweis auf seinen Preflight. Candidate-, Position-, Execution- und
+Equity-Dateien sind einzeln gehasht. Research-Qualität, Marktevidenz und
+Ausführungsregeln bleiben Teil des veröffentlichten Scopes.
