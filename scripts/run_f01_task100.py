@@ -450,7 +450,13 @@ def execute_backtest(stage, published, quality, market, window, config, prefligh
 
 def run(args, *, root=OUTPUT, artifacts=ARTIFACTS):
     qualities = (args.quality,) if args.quality else ((STRICT,) if args.run else (STRICT, EXPANDED))
-    sources = sec.Published(artifacts, qualities)
+    manifest_path = getattr(args, "fundamentals_manifest", None)
+    if manifest_path:
+        from f01_task1001_export import Published
+
+        sources = Published(artifacts, manifest_path)
+    else:
+        sources = sec.Published(artifacts, qualities)
     config = load_strategy_config(CONFIG)
     strategy = strategy_binding(sources, config)
     market = sec.market_binding(args.market_manifest)
@@ -524,6 +530,11 @@ def main(argv=None):
     parser.add_argument("--quality", choices=(STRICT, EXPANDED))
     parser.add_argument("--period", choices=backtest.PERIODS, default="development")
     parser.add_argument("--market-manifest", type=Path, help="local qualified market-only bundle")
+    parser.add_argument(
+        "--fundamentals-manifest",
+        type=Path,
+        help="completed local Task 10.0.1 SEC research publication",
+    )
     args = parser.parse_args(argv)
     sys.addaudithook(offline_guard)
     try:

@@ -61,3 +61,46 @@ vorhandenen Reports. Ein erfolgreicher Backtest trägt eine eigene Baseline-ID
 und einen Verweis auf seinen Preflight. Candidate-, Position-, Execution- und
 Equity-Dateien sind einzeln gehasht. Research-Qualität, Marktevidenz und
 Ausführungsregeln bleiben Teil des veröffentlichten Scopes.
+
+## Task 10.0.1 · Versionierte Erweiterung der SEC-Eingänge
+
+Die Pipeline liest bestehende Arelle-Shards im gebundenen Original-Scope
+und prüft alle 20 direkten Champion-F-Kennzahlen. Ein Teil-Audit verwendet
+einen eigenen Checkpoint-Bestand. Ein vollständiger Build veröffentlicht
+einen eigenen SQLite-Snapshot mit getrennten Sichten für bestehende
+Accounting-Zulassungen, neue Research-Regeln und Review-Fälle.
+
+```powershell
+# Kleine Offline-Inventur einzelner Originale
+.\.venv\Scripts\python.exe -B scripts/run_f01_task1001.py --audit --filing '0000789019/0000950170-23-014423' --filing '0000320187/0000320187-13-000092'
+# Vollständige historische Erweiterung in fortsetzbaren Schritten
+.\.venv\Scripts\python.exe -B scripts/run_f01_task1001.py --build --max-filings 25 --max-runtime-minutes 120
+.\.venv\Scripts\python.exe -B scripts/run_f01_task1001.py --build --max-filings 25 --max-runtime-minutes 120
+# Verifizierte Originale eines späteren Task-9.9-Batches ergänzen
+.\.venv\Scripts\python.exe -B scripts/run_f01_task99_process.py --batch latest --max-filings 25
+# Explizit den neuen SEC-Snapshot im bestehenden Preflight verwenden
+.\.venv\Scripts\python.exe -B scripts/run_f01_task100.py --fundamentals-manifest 'G:\TraWalpResearch\import-artifacts\f01-task1001-fundamental-expansion-v1\<PUBLIKATIONS_ID>\manifest.json'
+```
+
+Der Build ohne `--max-filings` verarbeitet den gesamten gebundenen Scope.
+Die Ausgabe nennt den Pfad des fertigen Manifests. Der Standard-Preflight
+von Task 10.0 verwendet weiterhin seine bisherige Task-9.8-/9.8.1-Bindung.
+Der explizite Manifest-Modus liest die neu versionierte Datenbank
+schreibgeschützt. `strict` verwendet bestehende Accounting-Zulassungen.
+`expanded-research` nimmt zusätzlich neue, zeitlich gebundene Regelwerte
+auf. Audit-Ausgaben und unvollständige Checkpoints sind vom Adapter
+ausgeschlossen. Nach einem Regelwechsel müssen die betroffenen Kohorten
+erneut klassifiziert sein, bevor ein gemeinsamer Snapshot veröffentlicht
+werden kann. Verifizierte Originale und Arelle-Shards bleiben verwendbar.
+
+Für EPS und Shares gilt der bestehende Security- und
+Kapitalmaßnahmennachweis bei Kombination mit Preisen. Shares benötigen
+in der neuen Regel eine einzelne belegte Common-Stock-Klasse sowie
+übereinstimmende, gleich datierte DEI- und Konzernbilanzwerte.
+Komponentenpaare erfordern einen gebundenen geschlossenen Rechenbeleg.
+Total OCF, konsolidierter Gewinn und PPE-Auszahlungen bleiben getrennte
+wirtschaftliche Definitionen. Der bestehende Metrics-Code berechnet TTM,
+FCF, EBITDA und ROIC. Die Coverage weist Finanzkomponenten sowie Preise
+und Security-Nachweise als getrennte Voraussetzungen aus.
+
+[Task-9.9-Batchverarbeitung](f01_task99_sec_expansion.md)
