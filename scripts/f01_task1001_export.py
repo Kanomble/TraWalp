@@ -97,10 +97,19 @@ def local_day_start(day):
     )
 
 
-def snapshot(work, path):
+def snapshot(work, path, *, cohorts=None):
     with closing(sqlite3.connect(path)) as target, target:
         work.backup(target)
         target.row_factory = sqlite3.Row
+        if cohorts is not None:
+            marks = ",".join("?" for _ in cohorts)
+            target.execute(f"DELETE FROM filing WHERE cohort NOT IN ({marks})", cohorts)
+            target.execute(f"DELETE FROM cohort WHERE id NOT IN ({marks})", cohorts)
+            for (table,) in target.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND "
+                "name IN ('observation','inventory','ingestion_dts_review')"
+            ).fetchall():
+                target.execute(f"DELETE FROM {table} WHERE filing NOT IN (SELECT id FROM filing)")
         target.executescript(EXPORT_SCHEMA)
         filings = {
             row["id"]: json.loads(row["metadata"])

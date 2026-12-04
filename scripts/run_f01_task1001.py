@@ -23,7 +23,7 @@ def work_limits(parser):
     parser.add_argument("--max-runtime-minutes", type=bounded_int)
 
 
-def run_jobs(args, source, jobs, *, root, name, audit=False):
+def run_jobs(args, source, jobs, *, root, name, audit=False, batch=False):
     pipeline.require(jobs, "TASK1001_NO_BOUND_FILINGS")
     root = pipeline.task9.filing.safe_directory(root)
     code = pipeline.fingerprints()
@@ -35,6 +35,11 @@ def run_jobs(args, source, jobs, *, root, name, audit=False):
         pipeline.task9.stage_lock(root / ".processing.lock"),
         closing(pipeline.open_work(work_path)) as db,
     ):
+        cohorts = None
+        if batch and getattr(args, "review_dts", None):
+            from f01_task1002_state import record_review
+
+            record_review(db, name, policy, args.review_dts, args.review_reason)
         updated, reused = pipeline.process(
             db,
             root,
@@ -45,7 +50,23 @@ def run_jobs(args, source, jobs, *, root, name, audit=False):
             max_filings=args.max_filings,
             max_minutes=args.max_runtime_minutes,
         )
-        result = reports.publish(root, db, policy, code, audit=audit)
+        if batch:
+            from f01_task1002_state import batch_state, publication_scope
+
+            state = batch_state(db, name, policy, jobs)
+            if state["pending"] or state["blocked_extractions"]:
+                return {
+                    "status": "PARTIAL_BLOCKED",
+                    "reason": "RESUME_PENDING_FILING_CHECKPOINTS"
+                    if state["pending"]
+                    else "BATCH_EXTRACTIONS_BLOCKED",
+                    "updated": updated,
+                    "reused": reused,
+                    "scope": name,
+                    "checkpoint_sha256": state["checkpoint_sha256"],
+                }
+            cohorts = publication_scope(db, name, policy)
+        result = reports.publish(root, db, policy, code, audit=audit, cohorts=cohorts)
     return result | {"updated": updated, "reused": reused, "scope": name}
 
 

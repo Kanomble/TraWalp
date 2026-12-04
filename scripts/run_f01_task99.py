@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan or manually acquire the next TraWalp historical SEC cohort."""
+"""Plan or ingest the next TraWalp historical SEC cohort."""
 
 import argparse
 import json
@@ -463,15 +463,42 @@ def main(argv=None):
         default=planning.SOURCE,
         help="published local SEC Bulk manifest for new batches",
     )
+    from f01_task1001_pipeline import OUTPUT as research_output
+    from f01_task1002_ingestion import dry_run as draft_ingestion
+    from f01_task1002_ingestion import execute as ingest
+    from run_f01_task1001 import bounded_int
+
+    parser.add_argument("--processing-max-filings", type=bounded_int, default=25)
+    parser.add_argument("--processing-max-runtime-minutes", type=bounded_int, default=120)
+    parser.add_argument("--review-dts", action="append", default=[], metavar="CIK/ACCESSION")
+    parser.add_argument("--review-reason", help="evidence for the explicitly deferred DTS filings")
     args = parser.parse_args(argv)
+    if bool(args.review_dts) != bool((args.review_reason or "").strip()):
+        parser.error("--review-dts and a non-empty --review-reason are required together")
+    if args.review_dts and not (args.execute and args.next_batch):
+        parser.error("--review-dts requires --execute --next-batch")
     if not args.execute:
         sys.addaudithook(offline)
     try:
         inputs = planning.baseline()
-        operation = execute if args.execute else dry_run
-        result = operation(
-            OUTPUT, args.source_manifest.absolute(), *inputs, next_batch=args.next_batch
-        )
+        manifest = args.source_manifest.absolute()
+        if args.next_batch:
+            if args.execute:
+                result = ingest(
+                    OUTPUT,
+                    research_output,
+                    manifest,
+                    *inputs,
+                    max_filings=args.processing_max_filings,
+                    minutes=args.processing_max_runtime_minutes,
+                    review_dts=args.review_dts,
+                    review_reason=args.review_reason,
+                )
+            else:
+                result = draft_ingestion(OUTPUT, research_output, manifest, *inputs)
+        else:
+            operation = execute if args.execute else dry_run
+            result = operation(OUTPUT, manifest, *inputs)
     except KeyboardInterrupt:
         result = {"status": "PARTIAL_BLOCKED", "reason": "INTERRUPTED", **GATES}
     except (
@@ -485,7 +512,7 @@ def main(argv=None):
     ) as exc:
         result = {"status": "BLOCKED", "reason": str(exc), **GATES}
     print(json.dumps(result, indent=2, ensure_ascii=True, sort_keys=True))
-    return 3 if result["status"] in {"BLOCKED", "PARTIAL_BLOCKED"} else 0
+    return 3 if result["status"] in {"BLOCKED", "PARTIAL_BLOCKED", "PARTIAL_RESUMABLE"} else 0
 
 
 if __name__ == "__main__":

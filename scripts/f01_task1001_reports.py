@@ -280,14 +280,26 @@ def feature_coverage(stage, db, end):
     }
 
 
-def publish(root, work, policy, code, *, audit=False):
+def publish(root, work, policy, code, *, audit=False, cohorts=None):
+    filter_scope = ""
+    selection = ()
+    if cohorts is not None:
+        selection = tuple(cohorts)
+        filter_scope = f" WHERE cohort IN ({','.join('?' for _ in selection)})"
     statuses = dict(
         work.execute(
-            "SELECT COALESCE(outcome,'PROCESSING_PENDING'),count(*) FROM filing GROUP BY 1"
+            "SELECT COALESCE(outcome,'PROCESSING_PENDING'),count(*) FROM filing"
+            + filter_scope
+            + " GROUP BY 1",
+            selection,
         )
     )
     pending = work.execute(
-        "SELECT count(*) FROM filing WHERE policy IS NULL OR policy != ?", (policy,)
+        "SELECT count(*) FROM filing"
+        + filter_scope
+        + (" AND " if filter_scope else " WHERE ")
+        + "(policy IS NULL OR policy != ?)",
+        (*selection, policy),
     ).fetchone()[0]
     summary = {"pending": pending, "states": statuses, "policy": policy}
     if pending:
@@ -298,7 +310,9 @@ def publish(root, work, policy, code, *, audit=False):
             "status": "PARTIAL_BLOCKED",
             "reason": "RESUME_PENDING_FILING_CHECKPOINTS",
         } | summary
-    states = work.execute("SELECT id,token,metadata FROM filing ORDER BY id").fetchall()
+    states = work.execute(
+        "SELECT id,token,metadata FROM filing" + filter_scope + " ORDER BY id", selection
+    ).fetchall()
     end = max((json.loads(row["metadata"])["filed"] for row in states), default="")
     pipeline.require(end >= sec.START.isoformat(), "TASK1001_NO_BOUND_DATE_HORIZON")
     binding = {
@@ -310,11 +324,31 @@ def publish(root, work, policy, code, *, audit=False):
         "sources": {
             r["id"]: json.loads(r["source"])
             for r in work.execute("SELECT id,source FROM cohort ORDER BY id")
+            if cohorts is None or r["id"] in selection
         },
         "checkpoint_sha256": pipeline.fingerprint([(r["id"], r["token"]) for r in states]),
         "report_and_engine_code": {p: digest(pipeline.REPO / p) for p in ENGINE_FILES},
         "legacy_fundamental_fallback": False,
     }
+    if cohorts is not None:
+        from f01_task1002_state import REVIEW_TABLE, has_reviews
+
+        filing_ids = {state["id"] for state in states}
+        binding["reviewed_dts"] = (
+            [
+                list(row)
+                for row in work.execute(
+                    f"SELECT r.filing,r.token,r.reason FROM {REVIEW_TABLE} r "
+                    "JOIN filing f ON f.id=r.filing WHERE f.token=r.token ORDER BY r.filing"
+                )
+                if row["filing"] in filing_ids
+            ]
+            if has_reviews(work)
+            else []
+        )
+        binding["report_and_engine_code"]["scripts/f01_task1002_state.py"] = digest(
+            pipeline.REPO / "scripts/f01_task1002_state.py"
+        )
     publication_id = pipeline.fingerprint(binding)[:24]
     target = root / publication_id
     if target.exists():
@@ -336,7 +370,7 @@ def publish(root, work, policy, code, *, audit=False):
     with TemporaryDirectory(prefix=".publish-", dir=root) as temp:
         stage = Path(temp) / "result"
         stage.mkdir()
-        export.snapshot(work, stage / pipeline.DATABASE)
+        export.snapshot(work, stage / pipeline.DATABASE, cohorts=cohorts)
         with closing(sqlite3.connect(stage / pipeline.DATABASE)) as db:
             db.row_factory = sqlite3.Row
             counts = classification_report(db, stage)

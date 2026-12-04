@@ -76,8 +76,8 @@ Accounting-Zulassungen, neue Research-Regeln und Review-Fälle.
 # Vollständige historische Erweiterung in fortsetzbaren Schritten
 .\.venv\Scripts\python.exe -B scripts/run_f01_task1001.py --build --max-filings 25 --max-runtime-minutes 120
 .\.venv\Scripts\python.exe -B scripts/run_f01_task1001.py --build --max-filings 25 --max-runtime-minutes 120
-# Verifizierte Originale eines späteren Task-9.9-Batches ergänzen
-.\.venv\Scripts\python.exe -B scripts/run_f01_task99_process.py --batch latest --max-filings 25
+# Task-9.9-Batches beschaffen und automatisch offline verarbeiten
+.\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --execute --next-batch
 # Explizit den neuen SEC-Snapshot im bestehenden Preflight verwenden
 .\.venv\Scripts\python.exe -B scripts/run_f01_task100.py --fundamentals-manifest 'G:\TraWalpResearch\import-artifacts\f01-task1001-fundamental-expansion-v1\<PUBLIKATIONS_ID>\manifest.json'
 ```
@@ -102,5 +102,15 @@ Total OCF, konsolidierter Gewinn und PPE-Auszahlungen bleiben getrennte
 wirtschaftliche Definitionen. Der bestehende Metrics-Code berechnet TTM,
 FCF, EBITDA und ROIC. Die Coverage weist Finanzkomponenten sowie Preise
 und Security-Nachweise als getrennte Voraussetzungen aus.
+
+Seit Task 10.0.2 ruft die Task-9.9-CLI denselben Processing-Runner mit der
+exakten Batch-ID in einem separaten Offline-Prozess auf. Der Worker schreibt
+in denselben Task-10.0.1-Checkpoint-Bestand. Ein neuer Snapshot enthält den
+abgeschlossenen Batch und die bereits vollständigen, gleich qualifizierten
+Kohorten. Offene, unabhängige Kohorten bleiben im Checkpoint-Bestand. Die
+Publikation prüft, dass der ausgesparte Scope keine gemeinsamen CIKs und
+damit keine fehlende Versionshistorie für die enthaltenen Emittenten hat.
+Fehlende DTS-Nachweise halten den Batch bis zur Auflösung oder bis zu einer
+ausdrücklich dokumentierten Review-Entscheidung offen.
 
 [Task-9.9-Batchverarbeitung](f01_task99_sec_expansion.md)
