@@ -8,7 +8,7 @@ Der neue Canonical-A-V1-Pfad funktioniert für einen real verifizierten Sieben-E
 
 ## 2. Current Status
 
-**Aktualisiert am 05.12.2026 · Task 10.0.5.** Branch `SEC-integration`, sauberer Ausgangs-HEAD `763fe41ae9b55fe176dda145325c17ada1087d02`, Implementierung im uncommitteten Arbeitsstand. Microsoft und SPY bilden den ersten eingegrenzten Market-Cap-Pilot mit historischem Bewertungsschluss am 26.04.2023. Der Offline-Status lautet `COMPLETE_EVALUATION_WITH_EVIDENCE_GAPS`. Der Champion-F-Preflight benötigt qualifizierte Issuer-Shares sowie historische Security- und Marktevidenz. [Task-10.0.5-Runbook](f01_task1005_targeted_capital_market_pilot.md)
+**Aktualisiert am 05.12.2026 · Task 10.0.2.1.** Branch `SEC-integration`, sauberer Ausgangs-HEAD `4b07045e4633e78a36a856f0039274b07d7e9892`, Implementierung im uncommitteten Arbeitsstand. Für bereits zurückgestellte temporäre SEC-Fehler gibt es einen expliziten Recovery-Aufruf mit persistentem Budget. Der gemeldete erste Batch enthält 30 HTTP-502/504-Fälle. Die 404-Diagnose am realen Batch hielt am belegten Ingestion-Lock an. [Task-9.9-Runbook](f01_task99_sec_expansion.md)
 
 | Gegenstand | Implementierung | Belegte Validierung | Freigabe oder Grenze |
 | --- | --- | --- | --- |
@@ -38,6 +38,7 @@ Der neue Canonical-A-V1-Pfad funktioniert für einen real verifizierten Sieben-E
 | SEC-Research-Erweiterung | Task 9.9 `IMPLEMENTED` | Zweimal reproduzierter Dry-Run mit 40 CIKs und 2.628 Originalzielen. 105 Fälle getrennt zur Metadaten-/Amendment-Prüfung. | Erster realer Lauf und spätere Nachtplanung separat. Originalbeschaffung im isolierten Research-Scope. [Runner](../scripts/run_f01_task99.py) |
 | SEC-Fundamentaleingänge für Champion F | Task 10.0.1 `IMPLEMENTED` | Historischer Build mit 2.952 gebundenen Filing-Identitäten im 50er-Scope. Die veröffentlichte SQLite-Datei wurde für Task 10.0.4 per SHA-256 verifiziert. | `COMPLETE_WITH_EXTRACTION_GAPS`. Die geprüfte Publikation enthält keine qualifizierten Shares mit Original-/PIT-Evidenz. [Snapshot-Manifest](</G:/TraWalpResearch/import-artifacts/f01-task1001-fundamental-expansion-v1/6e1a5ff33a747b1e391ca7a8/manifest.json>) |
 | Automatisch verkettete SEC-Ingestion | Task 10.0.2 `IMPLEMENTED` | Begrenzter Workflow mit synthetischen Erwerbs-, DTS- und Accounting-Fixtures. Realer Dry-Run ohne Netzwerk oder dauerhafte Registry. | Erster realer End-to-End-Batch ausstehend. Die Research-Publikation bindet den einzigen verarbeiteten Batch und den kumulativen Scope. [Runbook](f01_task99_sec_expansion.md) |
+| Recovery temporärer SEC-Fehler | Task 10.0.2.1 `IMPLEMENTED` | Offline getestete HTTP-Recovery und 404-Diagnose. Reale Diagnose am Ingestion-Lock gestoppt. | Realer Recovery-Aufruf ausstehend. Nach dem gemeldeten Stand sind 17 HTTP-502- und 13 HTTP-504-Fälle Kandidaten. [Runbook](f01_task99_sec_expansion.md) |
 | Historischer Markt-/Security-Pilot | Task 10.0.3 `IMPLEMENTED` | Realer Offline-Audit und deterministischer Wiederaufruf. Der synthetisch geprüfte Bundle-Pfad besteht den vorhandenen Task-10.0-Validator. | Reale qualifizierte Epochen und Development-/Holdout-Fenster fehlen. Kein Markt-Bundle veröffentlicht. [Abschlussbericht](</G:/TraWalpResearch/import-artifacts/f01-task1003-historical-market-security-v1/511a9c70e7cbd03cbe5a308f/final_report.md>) |
 | Historische Issuer-Shares | Task 10.0.4 `COMPLETE_RESEARCH_AUDIT` | Sechs gezielt geprüfte Filings, davon fünf mit gebundenem Shard. Zwei abweichende DEI-/GAAP-Stichtage und drei Emittenten mit mehreren dokumentierten Common-Klassen. | Null neu qualifizierte Shares und null belegte Market-Cap-Zeitpunkte. [Abschlussbericht](</G:/TraWalpResearch/import-artifacts/f01-task1004-issuer-shares-evidence-v1/62367d0b9dbbcb7f61279604/final_report.md>) |
 | Kapitalstruktur- und Markt-Pilot | Task 10.0.5 `COMPLETE_EVALUATION_WITH_EVIDENCE_GAPS` | MSFT und SPY vom 18.01.2022 bis 11.05.2023, je 331 XNYS-Sitzungen. Originales Microsoft-Filing aus dem abgeschlossenen Bestand lesend nachgeprüft. | Unabhängige Common-Klassen-, Security- und Adjustierungsevidenz offen. Je null qualifizierte SIP/all-Originalsessions. Abruf ist geplant und wurde nicht ausgeführt. [Abschlussbericht](</G:/TraWalpResearch/import-artifacts/f01-task1005-targeted-capital-market-evidence-v1/5077d2725c8fd29f760e5b30/final_report.md>) |
@@ -74,6 +75,7 @@ Historische Strategieaussagen setzen geprüfte Inputs und einen dokumentierten U
 | Research-Accounting-Erweiterung | [One-Shot](../scripts/run_f01_task981.py), [Regeln](../scripts/f01_task981_rules.py), [Auswertung](../scripts/f01_task981_reports.py) | Hashgebundener Task-9.8-Export → Ursachenanalyse und selektive Original-Linkbase-Prüfung → atomarer Checkpoint je Filing und Kennzahl → isolierte SQLite-Sichten. Die Originalversionsintervalle verwenden die gebundenen Acceptance-, Filing- und Revisionsdaten aus Task 9.8. |
 | Fortlaufende SEC-Fundamentalverarbeitung | [Historischer Runner](../scripts/run_f01_task1001.py), [Batch-Runner](../scripts/run_f01_task99_process.py), [Regeln](../scripts/f01_task1001_rules.py) | Gebundene Archivshards oder verifizierte Task-9.9-Originale → bestehender lokaler DTS-/Arelle-Worker bei tatsächlichem Extraktionsbedarf → transaktionale Klassifikation aller 20 Eingänge → eigener SQLite-Snapshot mit getrennten Qualitätssichten. Task 10.0 kann den Snapshot explizit per Manifest schreibgeschützt einlesen. |
 | Automatische SEC-Ingestion | [Task-9.9-CLI](../scripts/run_f01_task99.py), [Orchestrierung](../scripts/f01_task1002_ingestion.py) | Registry-Reihenfolge → verifiziertes Download-Manifest → separater Offline-Worker mit exakter Batch-ID → Task-10.0.1-Checkpoints und versionierte Research-Snapshots → hashgebundener Ingestion-Bericht. |
+| SEC-Fehler-Recovery | [Recovery](../scripts/f01_task10021_recovery.py), [Task-9.9-CLI](../scripts/run_f01_task99.py) | Gepinnter offener Batch und vorhandene Locks → zwei persistente Versuche je zurückgestelltem HTTP-500/502/503/504-Filing → bestehender SEC-Client und geprüfter Cache → regulärer Manifest- und Arelle-Pfad. Separate lesende 404-Diagnose. |
 | Historische Marktqualifikation | [Task-10.0.3-Runner](../scripts/run_f01_task1003.py), [Runbook](f01_task1003_historical_market_security.md) | Abgeschlossener Census und Review-Belege → getrennte OHLCV-, XNYS-, Security-, Action- und Basisprüfungen → Marktdiagnose und unabhängige Fundamentaldiagnose. Ein vollständig geprüftes Paket wird über die bestehenden Task-10.0-Validatoren als Research-Bundle veröffentlicht. |
 | Issuer-Shares-Evidenz | [Task-10.0.4-Runner](../scripts/run_f01_task1004.py), [Runbook](f01_task1004_issuer_shares_evidence.md) | Explizit gehashtes Task-10.0.1-Manifest → unveränderlicher SQLite-Snapshot und gebundene Arelle-Shards → Klassen-, Stichtags- und PIT-Diagnose. Der Market-Cap-Check verlangt zusätzlich unabhängige Klassenevidenz und ein qualifiziertes Task-10.0.3-Marktfenster. |
 | Begrenzter Market-Cap-Pilot | [Task-10.0.5-Runner](../scripts/run_f01_task1005.py), [Runbook](f01_task1005_targeted_capital_market_pilot.md) | Gebundene Tasks 10.0.3 und 10.0.4 → Kandidat und exakter XNYS-Scope → Nachweisliste und separat autorisierbarer Alpaca-Plan mit Originalreceipts. Bewertung erfordert den vorhandenen Markt- und Kapitalstrukturvertrag. |
@@ -239,7 +241,7 @@ Die [Task-Timeline](</G:/TraWalpResearch/import-artifacts/f01-project-state-base
 | Historisch | **Reale G5-Abnahme.** Der historische 8F.3C-Gate bleibt unbelegt. Die neue Lineage braucht ihre eigene Receipt-/Resume-Abnahme. |
 | P1 | **Zurückgestellte SEC-Fälle.** 28 Amendments brauchen eine eigene Versions- und Sichtbarkeitsprüfung. Neun Inline-XBRL-Fälle bleiben als komplexe technische Lücken dokumentiert. Task 9.8 berücksichtigt die 14 potenziell materiellen Fälle mit den bereits verfügbaren Originalbelegen. [Recovery-Abschlussmanifest](</G:/TraWalpResearch/import-artifacts/f01-task971-recovery-v1/239f492fa819eb3b/manifest.json>) |
 | P1 | **Historische Fundamentalqualität.** Task 9.8 hat die gesamte Kohorte ausgewertet. Für die eigenen 2010er Perioden der drei Kontrollfirmen gab es keine gebundene Accounting-Qualifikation. Task 9.8.1 verifiziert 14 Oracle-Beobachtungen in der Stichprobe. Die verbesserte gleichzeitige Feature-Coverage muss im vollständigen Research-Lauf gemessen werden. [Research-Einstieg](../scripts/run_f01_task981.py) |
-| P1 | **Erste reale SEC-Ingestion mit Task 10.0.2.** Der Pfad ist mit Offline-Fixtures geprüft. Reale Originalverfügbarkeit, lokale DTS-Abdeckung und der erste kumulative Batch-Snapshot sind erst nach dem expliziten Ausführungsaufruf belegbar. [Runbook](f01_task99_sec_expansion.md) |
+| P1 | **Ersten realen SEC-Batch abschließen.** Nach Freigabe des Ingestion-Locks den aktuellen Batch lesen. Der gemeldete Stand enthält 2.138 verifizierte Originale, 312 ausstehende Filings, 30 temporäre Fehler, 137 HTTP-404-Fälle und 11 lokale Reviews. Recovery vor der Veröffentlichung des Batch-Manifests ausführen. DTS-Abdeckung und kumulativer Research-Snapshot sind anschließend separat zu prüfen. [Runbook](f01_task99_sec_expansion.md) |
 | P0 | **Qualifiziertes Markt-/Security-Pilotfenster.** Unabhängigen Review für Originalseiten, Listings, Security-Epochen, Corporate Actions und den gemeinsamen Adjustierungsstichtag beibringen. Den Markt-Pilot mit SPY und einem belastbar belegten CIK beginnen. [Task-10.0.3-Runbook](f01_task1003_historical_market_security.md) |
 | P0 | **Issuer-Shares für die historische Marktkapitalisierung.** Für Microsoft zum DEI-Stichtag 20.04.2023 die vollständige historische Common-Klassenstruktur und die Equity-/Treasury-Behandlung belegen. Der Kursvergleich am 26.04.2023 hängt zusätzlich an den exakten Epochen von MSFT und SPY und einer kompatiblen Corporate-Action- und Preisbasis. Bei vollständigen Sachbelegen bleibt die formelle Shares-Zulassung separat. [Task-10.0.5-Runbook](f01_task1005_targeted_capital_market_pilot.md) |
 | P0 | **Accounting-Lücken.** CAT-DTS und OCF, ACN Issuer Shares, NVDA PPE-only, Debt/ROIC sowie betroffene Filing-Versionen mit passenden Quellen klären. |
@@ -274,7 +276,7 @@ Die [Task-Timeline](</G:/TraWalpResearch/import-artifacts/f01-project-state-base
 | 0 | P0 **Task 9.6 Offline-Meilenstein** | Quellenabgleich, Shares-Diagnose, SEC- und SPY-Preflights veröffentlicht. [Task-9.6-Manifest](</G:/TraWalpResearch/import-artifacts/f01-task96-historical-acquisition-v1/81950c9139bb87880983c70bd1f89e6d2260ed7880c6583191b0209d6c90fa7e/manifest.json>) | Keine Provideranfrage. |
 | 1 | P0 **Erster autorisierter SPY-Block** | Historische SIP/all-Berechtigung, Aufbewahrung und Backup klären. 2016er Block mit Rohseiten und Checkpoints ausführen. [Task-9.6-Runbook](f01_task96_historical_acquisition_runbook.md) | Separate Genehmigung. |
 | 2 | P0 **Task 9.6 Security und Issuer-Daily** | Epochen, Actions und Exits klären. Daily-Plan darauf begrenzen. [Task-9.5-Audit](f01_task95_historical_data_readiness.md) | Separate Autorisierung je Datenblock. |
-| 2a | P1 **Task 9.9 erster SEC-Research-Batch** | Dry-Run-Scope mit 40 CIKs beschaffen und über Task 10.0.2 automatisch verarbeiten. Ingestion-Manifest, Resume und Research-Publikation am realen Batch prüfen. | Manueller `--execute --next-batch`-Aufruf. Eine spätere Nachtplanung braucht eine eigene Aktivierung. |
+| 2a | P1 **Task 9.9 erster SEC-Research-Batch** | Temporäre Fehler im gebundenen Batch mit Task 10.0.2.1 bearbeiten. Danach reguläre Warteschlange, Ingestion-Manifest, Resume und Research-Publikation prüfen. | Explizite Recovery nach Freigabe des Locks, dann manueller `--execute --next-batch`-Aufruf. |
 | 2b | P1 **Erweiterte SEC-Coverage messen** | EPS-, TTM- und ROIC-Coverage am veröffentlichten Task-10.0.1-Manifest auswerten. Abgeschlossene Task-9.9-Batches über denselben Qualifikationspfad ergänzen. | Offline-Verarbeitung mit gepinnten Publikationen. [Runbooks](f01_task100_sec_rebaseline.md) · [Task 9.9](f01_task99_sec_expansion.md) |
 | 2c | P0 **Unabhängigen Markt-Pilot qualifizieren** | Task-10.0.3-Abrufplan auf ein belegbares Security-Fenster schneiden. SPY, lokale Originalseiten, Listing-/Exit- und Basisbelege prüfen. | Provider-Abruf erst nach separater Autorisierung und Entitlement-Prüfung. [Pilot-Runbook](f01_task1003_historical_market_security.md) |
 | 2d | P0 **Microsoft-Pilot abschließen** | Kapitalstruktur und Security-Epochen unabhängig belegen. Vorhandene Originalseiten prüfen und die verbleibenden MSFT-/SPY-Sessions innerhalb des Task-10.0.5-Plans beschaffen. Beide Evidenzverträge gemeinsam prüfen. | Manueller Alpaca-Pilot nach Entitlement- und Archivnachweis. Regelaktivierung und Freigabe bleiben getrennte Entscheidungen. [Pilot-Runbook](f01_task1005_targeted_capital_market_pilot.md) |
@@ -592,6 +594,17 @@ Historische Task-IDs und Commit-/Auditbindungen stehen in der [vollständigen Ti
 - **Nächster Schritt** Ersten Batch mit `--execute --next-batch` starten und dieselbe CLI bei `PARTIAL_RESUMABLE` erneut aufrufen. Abschluss und gebundenen Research-Snapshot am Ingestion-Manifest prüfen.
 - **Evidenz** [Orchestrierung](../scripts/f01_task1002_ingestion.py) · [Offline-Tests](../tests/test_f01_task1002.py) · [SEC-Runbook](f01_task99_sec_expansion.md).
 
+#### Task 10.0.2.1 – SEC Transient Failure Recovery
+
+- **Datum** 2026-12-05.
+- **Git-Stand** `SEC-integration` bei `4b07045e4633e78a36a856f0039274b07d7e9892`. Sauberer Ausgangsstand. Implementierung uncommittet.
+- **Status** Implementierung offline validiert. Reale Recovery `NOT_EXECUTED`.
+- **Ziel und Änderungen** Temporäre HTTP-Fehler im unveröffentlichten Batch gezielt nachbearbeiten. Versuchsreservierung, ursprüngliche Fehlerbelege, einzelne HTTP-Ergebnisse und Filing-Abschluss sind im bestehenden Register gebunden. Der separate 404-Bericht liest nur vorhandene Belege.
+- **Tests** 33 Offline-Tests bestanden, davon 15 neue Recovery-Tests und 18 bestehende Task-9.9-/10.0.2-Regressionen. Ruff und `git diff --check` bestanden. Reale 404-Diagnose meldete den belegten `.ingestion.lock` vor dem Registerzugriff.
+- **Ergebnis** Limit von zwei zusätzlichen Recovery-Versuchen pro Filing und mindestens 60 Sekunden Abstand. Authentifizierungs- und Rate-Limit-Blocker stoppen die Recovery. Die Offline-Probe ließ erfolgreiche Filings aus und bestätigte die reguläre Übergabe an den bestehenden Arelle-Pfad.
+- **Blocker und nächster Schritt** Nach Freigabe des Locks die 404-Diagnose und gezielte Recovery für die bestehende Batch-ID ausführen. Der Nutzer meldete 30 temporäre Fälle, 137 HTTP-404-Fälle und 11 lokale Reviews. Die reale Verteilung der 404-Ressourcen ist noch unbelegt.
+- **Evidenz** [Recovery](../scripts/f01_task10021_recovery.py) · [Offline-Tests](../tests/test_f01_task10021.py) · [Task-9.9-Runbook](f01_task99_sec_expansion.md).
+
 #### Task 10.0.3 – Historical Market & Security Evidence
 
 - **Datum** 2026-12-05.
@@ -650,6 +663,7 @@ Historische Task-IDs und Commit-/Auditbindungen stehen in der [vollständigen Ti
 | Task 10.0 SEC-Champion | [Runbook](f01_task100_sec_rebaseline.md), [Runner](../scripts/run_f01_task100.py), [Read-only-Adapter](../src/trading_system/research/sec_champion_inputs.py). |
 | Task 10.0.1 SEC-Fundamentalerweiterung | [Historischer Runner](../scripts/run_f01_task1001.py), [Task-9.9-Runbook](f01_task99_sec_expansion.md), [Research-Export](../scripts/f01_task1001_export.py), [Tests](../tests/test_f01_task1001.py). |
 | Task 10.0.2 Automatische Ingestion | [CLI](../scripts/run_f01_task99.py), [Orchestrierung](../scripts/f01_task1002_ingestion.py), [Batch-Checkpoint-Prüfung](../scripts/f01_task1002_state.py), [Tests](../tests/test_f01_task1002.py). |
+| Task 10.0.2.1 SEC-Fehler-Recovery | [CLI](../scripts/run_f01_task99.py), [Recovery und 404-Diagnose](../scripts/f01_task10021_recovery.py), [Tests](../tests/test_f01_task10021.py). |
 | Task 10.0.3 Historischer Markt-/Security-Pilot | [CLI](../scripts/run_f01_task1003.py), [Evidenz](../scripts/f01_task1003_evidence.py), [Pilotprüfung](../scripts/f01_task1003_market.py), [Tests](../tests/test_f01_task1003.py). |
 | Task 10.0.4 Historische Issuer-Shares | [CLI](../scripts/run_f01_task1004.py), [Quellenprüfung](../scripts/f01_task1004_sources.py), [Shares-Evidenz](../scripts/f01_task1004_shares.py), [Tests](../tests/test_f01_task1004.py). |
 | Task 10.0.5 Kapitalstruktur- und Markt-Pilot | [CLI](../scripts/run_f01_task1005.py), [Evidenzprüfung](../scripts/f01_task1005_evidence.py), [Alpaca-Pilot](../scripts/f01_task1005_provider.py), [Tests](../tests/test_f01_task1005.py). |
@@ -668,14 +682,14 @@ Die D.10-Baseline prüfte die fünf kleinen Originalseals gegen V2. Historische 
 
 ## 20. Next Recommended Task
 
-**Ersten SEC-Research-Batch starten.** Die Beschaffung verwendet den bestehenden
-`SEC_USER_AGENT` mit Betreibername und Kontaktadresse. Anschließend verarbeitet der
-Offline-Worker die gebundenen Originale. Derselbe Aufruf setzt den ältesten offenen
-Batch fort. Bei einem Abschluss bindet das Ingestion-Manifest den Research-Snapshot.
-[Task-9.9-Runner](../scripts/run_f01_task99.py)
+**Ersten SEC-Research-Batch fortsetzen.** Nach Freigabe des Ingestion-Locks
+zuerst 404-Evidenz lesen und temporäre Fehler im gebundenen Batch
+nachbearbeiten. Danach schließt der reguläre Aufruf die Warteschlange ab
+und startet den vorhandenen Offline-Worker. [Task-9.9-Runbook](f01_task99_sec_expansion.md)
 
 ```powershell
-.\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --dry-run --next-batch
+.\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --diagnose-404 latest
+.\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --recover-transient '<PLAN_SHA_ODER_16_STELLIGE_BATCH_ID>'
 .\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --execute --next-batch
 ```
 

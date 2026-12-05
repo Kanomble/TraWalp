@@ -452,6 +452,16 @@ def main(argv=None):
         "--dry-run", action="store_true", help="offline plan without writes (default)"
     )
     mode.add_argument("--execute", action="store_true", help="manually authorize SEC originals")
+    mode.add_argument(
+        "--recover-transient",
+        metavar="BATCH",
+        help="authorize bounded SEC 500/502/503/504 recovery on an existing unpublished batch",
+    )
+    mode.add_argument(
+        "--diagnose-404",
+        metavar="BATCH",
+        help="read-only 404 diagnosis for an existing batch",
+    )
     parser.add_argument(
         "--next-batch",
         action="store_true",
@@ -473,16 +483,25 @@ def main(argv=None):
     parser.add_argument("--review-dts", action="append", default=[], metavar="CIK/ACCESSION")
     parser.add_argument("--review-reason", help="evidence for the explicitly deferred DTS filings")
     args = parser.parse_args(argv)
+    if args.next_batch and (args.recover_transient or args.diagnose_404):
+        parser.error(
+            "Recovery and 404 diagnosis require an existing batch and exclude --next-batch"
+        )
     if bool(args.review_dts) != bool((args.review_reason or "").strip()):
         parser.error("--review-dts and a non-empty --review-reason are required together")
     if args.review_dts and not (args.execute and args.next_batch):
         parser.error("--review-dts requires --execute --next-batch")
-    if not args.execute:
+    if not (args.execute or args.recover_transient):
         sys.addaudithook(offline)
     try:
         inputs = planning.baseline()
         manifest = args.source_manifest.absolute()
-        if args.next_batch:
+        if args.recover_transient or args.diagnose_404:
+            from f01_task10021_recovery import diagnosis, recover
+
+            operation = recover if args.recover_transient else diagnosis
+            result = operation(OUTPUT, *inputs, args.recover_transient or args.diagnose_404)
+        elif args.next_batch:
             if args.execute:
                 result = ingest(
                     OUTPUT,

@@ -43,6 +43,57 @@ allgemeine Worker-Fehler bleiben blockiert.
 .\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --execute --next-batch --review-dts '<CIK/ACCESSION>' --review-reason '<Belegte Ursache der dauerhaften DTS-Lücke>'
 ```
 
+## Temporäre SEC-Fehler im bestehenden Batch bearbeiten
+
+Zuerst den laufenden Task-9.9-/10.0.2-Prozess beenden lassen. Beide
+Aufrufe verwenden die vorhandenen Locks und melden einen Lock-Konflikt
+bei einem aktiven Lauf. `latest` bindet den neuesten vorhandenen Batch.
+Für wiederholte Aufrufe dessen vollständige Plan-SHA oder 16-stellige
+Batch-ID aus der Ausgabe verwenden.
+
+```powershell
+.\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --diagnose-404 latest
+.\.venv\Scripts\python.exe -B scripts/run_f01_task99.py --recover-transient '<PLAN_SHA_ODER_16_STELLIGE_BATCH_ID>'
+```
+
+`--diagnose-404` liefert JSON auf stdout. Der Aufruf liest die
+vorhandenen Fehlerbelege und benennt Index, Filing-Dokument, XBRL-Schema
+oder Linkbase. Fehlt eine eindeutig gebundene Ressource, meldet er
+`UNKNOWN_RESOURCE`. Er ändert weder Register noch Original-Cache.
+
+`--recover-transient` bearbeitet ausschließlich bereits zurückgestellte
+HTTP-500/502/503/504-Filings im ausgewählten unveröffentlichten Batch.
+Pro Filing und Aufruf ist höchstens ein Recovery-Versuch vorgesehen,
+über alle Prozessstarts hinweg insgesamt zwei. Ein reservierter
+Versuch zählt auch bei Unterbrechung. Zwischen zwei Recovery-Versuchen
+desselben Filings liegen mindestens 60 Sekunden. Der bestehende Client
+steuert die HTTP-Wiederholungen, `Retry-After` und die gemeinsame Rate.
+Nach drei aufeinanderfolgenden Serverfehlern endet der aktuelle Lauf.
+HTTP 401, 403 und 429 stoppen die Recovery. Vor einem Folgelauf muss
+der bestehende Zugangs- oder Rate-Limit-Blocker geklärt sein.
+
+`attempt_history` enthält den ursprünglichen Fehlerbeleg, jeden
+Recovery-Versuch samt UTC-Zeit und Ergebnis sowie die protokollierten
+HTTP-Codes einschließlich der internen Client-Wiederholungen. Die
+Historie wird im Company Registry atomar gesichert. Vollständige
+Originale werden übersprungen. Vorhandene Teilbestände werden über ihre
+Receipts geprüft. Beschädigte Bestände gehen in den lokalen Review.
+HTTP 404/410, lokale Review-Fälle und erschöpfte Budgets bleiben offen.
+
+Der gemeldete Ausgangsstand des ersten Batches umfasst 30 temporäre
+Serverfehler, davon 17 HTTP 502 und 13 HTTP 504. Daneben sind 137 HTTP
+404, 11 lokale Review-Fälle und 312 regulär ausstehende Filings
+dokumentiert. Die 30 temporären Fälle sind der Recovery-Scope dieses
+Ausgangsstands. Maßgeblich für den Aufruf ist der unter Lock gelesene
+aktuelle Registerstand.
+
+Nach der Recovery kann `--execute --next-batch` denselben offenen Batch
+mit der regulären Warteschlange abschließen und den bestehenden
+Offline-Arelle-Worker starten. Den Recovery-Aufruf bei wartenden
+temporären Filings nach dem Backoff wiederholen, bevor der Batch
+veröffentlicht wird. Veröffentlichte Manifeste und Filing-Ergebnisse
+bleiben unveränderlich.
+
 ## Abgeschlossene Batches fachlich verarbeiten
 
 ```powershell
