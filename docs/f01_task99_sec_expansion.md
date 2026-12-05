@@ -94,6 +94,62 @@ temporären Filings nach dem Backoff wiederholen, bevor der Batch
 veröffentlicht wird. Veröffentlichte Manifeste und Filing-Ergebnisse
 bleiben unveränderlich.
 
+## Historische DTS-Blocker des ersten Batches untersuchen
+
+Task 10.0.2.2 bindet den veröffentlichten Stand des ersten Batches
+`5a2a98e7acd853ed`. Der Diagnose-Runner liest dessen Acquisition- und
+Ingestion-Berichte, die Originalreceipts und die passenden unveränderlichen
+Closure-Dateien. Er öffnet keine Arbeitsdatenbank, startet keinen
+Arelle-Worker und führt keine Netzwerkabrufe durch.
+
+```powershell
+$root = 'G:\TraWalpResearch\import-artifacts'
+$ingestion = "$root\f01-task99-sec-expansion-v1\ingestion\5a2a98e7acd853ed\bcf586baa3a7d7baa271f3aa\ingestion_manifest.json"
+$recovery = "$root\f01-task971-recovery-v1\239f492fa819eb3b\manifest.json"
+.\.venv\Scripts\python.exe -B scripts/run_f01_task10022.py `
+  --ingestion-manifest $ingestion --ingestion-sha256 6c7c91bb0cfac4b6a612fae21303545344fafefab291dcceabd4a083f555c590 `
+  --recovery-manifest $recovery --recovery-sha256 7333336577cb4c9ae1ee2d7e8a00ee892d113185a5215f8d1d7c10f9621603cc
+```
+
+Die Ausgabe liegt unter
+`G:\TraWalpResearch\import-artifacts\f01-task10022-dts-recovery-plan-v1`.
+`filing_diagnosis.json` bindet je Filing den Originalreceipt, den SEC-Index,
+die Dokumenttypen, `schemaRef`, Resolver-Seeds und die alte Closure.
+`missing_taxonomy_uris.csv` aggregiert die 17 fehlenden Original-URIs.
+`taxonomy_recovery_plan.json` enthält die lokalen Release- und
+Member-Bindungen sowie die neun exakten IFRS-Quellenanforderungen.
+[Manifest der geprüften Publikation](</G:/TraWalpResearch/import-artifacts/f01-task10022-dts-recovery-plan-v1/662d7731c9a67fcef04c2792/manifest.json>)
+
+| Gruppe | Filings | Weiterer Weg |
+|---|---:|---|
+| Kein XBRL-Einstiegspunkt im gebundenen Originalset | 33 | SEC-Index und Haupt-HTML liefern weder separate XBRL-Anhänge noch Inline-XBRL. Nur bei neuer strukturierter Originalevidenz erneut prüfen. |
+| US-GAAP 2009 | 13 | Sieben exakte URIs und ihre Abhängigkeiten aus dem publizierten Task-9.7.1-Cache wiederverwenden. |
+| IFRS 2017–2025 | 9 | Jeweils die exakt datierte Originalveröffentlichung der IFRS Foundation und deren Katalogzuordnung belegen. `xbrl.ifrs.org` braucht eine separat getestete Resolver-Erweiterung. |
+| FASB 2022 Q3 | 1 | Originale US-GAAP-Ergänzung und geprüfte SRT-Evidenz aus Task 9.7.1 wiederverwenden. |
+
+Der reguläre Task-10.0.1-Resolver sucht unter
+`f01-task971-recovery-v1\taxonomy`. Die belegten Release-Bindungen liegen
+in der abgeschlossenen Publikation
+`f01-task971-recovery-v1\239f492fa819eb3b\taxonomy`.
+Bei einer späteren Reparatur die Originalarchive und ihre URI-/Member-
+Bindungen über den bestehenden Cache-Publisher in einer separaten
+prüfbaren Taxonomie-Lineage bereitstellen. Die aktive Resolver-Anbindung
+erst bei freiem Processing-Lock ändern. Vor dem Batch-Resume die
+gebundenen Fälle `0000001750/0001104659-10-049632` für US-GAAP 2009 und
+`0000003570/0000003570-23-000042` für FASB 2022 Q3 offline mit dem
+vorhandenen Worker prüfen. Bereits erfolgreiche Shards behalten ihre
+bestehenden Original-, Arelle- und Qualifikations-Bindungen.
+
+Ein späterer IFRS-Abruf braucht eine eigene Freigabe und einen
+begrenzten Scope. Je Release Quelle, Retrieval-Receipt, Archiv- und
+Member-SHA-256, Katalogregel, Original-URI und tatsächlichen
+Import-Namespace festhalten. Die vollständige transitive Closure
+offline nachweisen. Die 33 HTML-Fälle bleiben außerhalb dieser
+Taxonomie-Reparatur. Der vorhandene `--review-dts`-Pfad verlangt eine
+gebundene nichtleere URI-Lücke. Ein getrennter terminaler Status für
+nachweislich unstrukturierte Originalsets erfordert eine eigene
+Vertragsentscheidung.
+
 ## Abgeschlossene Batches fachlich verarbeiten
 
 ```powershell
