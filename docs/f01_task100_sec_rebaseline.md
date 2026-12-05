@@ -44,6 +44,13 @@ Der geprüfte Scope braucht die gesamte verwendete Warm-up-, Handels- und
 Ausführungsperiode. Die feste 50er-Kohorte belegt keine survivorship-freie
 historische Grundgesamtheit. Ein Task-9.9-Filing allein erweitert sie nicht.
 
+Task 10.0.3 inventarisiert abgeschlossene Marktbestände und prüft einen
+begrenzten SPY-/Security-Pilot offline. Ein veröffentlichbares Markt-Bundle
+setzt eigenständige Originalbelege, einen kompatiblen Preis-/EPS-/Shares-Maßstab
+und eine separat gebundene unabhängige Review-Entscheidung voraus. Eine fehlende
+Fundamentalbeobachtung bleibt eine Diagnose des gemeinsamen Preflights.
+[Task-10.0.3-Runbook](f01_task1003_historical_market_security.md)
+
 ## SEC-Qualifikationsstufen
 
 `strict` akzeptiert bestehende qualifizierte Task-9.8-Originale mit einem
