@@ -424,6 +424,8 @@ def test_offline_extraction_resumes_only_after_dts_change(tmp_path, monkeypatch)
 
 
 def test_explicit_manifest_rejects_audit_and_reads_no_default_fundamentals(tmp_path, monkeypatch):
+    from f01_task100_backtest import fundamental_coverage
+
     inputs = tmp_path / "input"
     inputs.mkdir()
     data = {"end": "2021-02-02"}
@@ -459,7 +461,11 @@ def test_explicit_manifest_rejects_audit_and_reads_no_default_fundamentals(tmp_p
     )
     bound = export.Published(inputs, selected)
     assert set(bound.binding) == {"task1001", "task95", "task983"}
-    assert set(bound.facts(export.MODES)[0]) == set(export.MODES)
+    books = bound.facts(export.MODES)[0]
+    assert set(books) == set(export.MODES)
+    for mode, book in books.items():
+        coverage = list(fundamental_coverage(book, {"0000000001": "Test"}))
+        assert coverage and {row["quality"] for row in coverage} == {mode}
     with database.open("ab") as file:
         file.write(b"altered")
     with pytest.raises(ValueError, match="DATABASE_HASH_MISMATCH"):

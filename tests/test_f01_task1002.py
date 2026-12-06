@@ -15,6 +15,7 @@ sys.path[:0] = [str(REPO / directory) for directory in ("scripts", "reports")]
 
 import f01_task1001_pipeline as pipeline  # noqa: E402
 import f01_task1002_ingestion as ingestion  # noqa: E402
+import run_f01_dts26 as dts26  # noqa: E402
 import run_f01_task99 as acquisition  # noqa: E402
 import run_f01_task99_process as processing  # noqa: E402
 from test_f01_task99 import BASELINE, BASELINE_SHA, FixtureSec  # noqa: E402
@@ -258,6 +259,131 @@ def test_blocked_original_and_explicit_review(workflow, reason, uris, expected):
     assert reviewed["counts"]["reviewed_extraction_gaps"] == 1
     assert reviewed["counts"]["extracted"] == 2
     assert reviewed["research_publication"]
+
+
+@pytest.mark.parametrize("structured", [False, True])
+def test_dts26_requires_html_evidence_and_resumes_with_reported_gap(
+    workflow, monkeypatch, structured
+):
+    if structured:
+        from test_f01_task99 import Response
+
+        open_url = workflow.client.open_url
+
+        def inline_document(url, method, **headers):
+            if url.endswith("report2.htm"):
+                return Response(
+                    b'<html xmlns:ix="http://www.xbrl.org/2013/inlineXBRL">'
+                    b"<ix:nonFraction>1</ix:nonFraction></html>"
+                )
+            return open_url(url, method, **headers)
+
+        monkeypatch.setattr(workflow.client, "open_url", inline_document)
+
+    downloaded = workflow.acquire(*workflow.arguments[:1], *workflow.arguments[2:])
+    batch = downloaded["plan_sha256"]
+    source, jobs, _ = ingestion.bound_batch(workflow.root, batch)
+    ident = next(
+        job.filing["filing"]
+        for job in jobs
+        if job.original and job.original["primary"] == "report2.htm"
+    )
+    workflow.blocked[ident] = ("LOCAL_DTS_INCOMPLETE", [])
+    extract = pipeline.LocalExtraction.extract
+
+    def fixture_extract(self, db, job):
+        result = extract(self, db, job)
+        if job.filing["filing"] == ident:
+            identity = pipeline.fingerprint(
+                [ident, job.binding["original_sha256"], result["extractor"]]
+            )
+            folder = workflow.research / "local-extractions" / identity
+            folder.mkdir(parents=True, exist_ok=True)
+            closure = folder / f"closure-{pipeline.fingerprint({})}.json"
+            if not closure.exists():
+                pipeline.task9.publish(closure, {})
+            result.update(dts_sha256=pipeline.digest(closure), dts_path=str(closure))
+        return result
+
+    monkeypatch.setattr(pipeline.LocalExtraction, "extract", fixture_extract)
+    blocked = workflow.run()
+    assert blocked["counts"]["blocked_extractions"] == 1
+    assert blocked["counts"]["no_structured_xbrl_filings"] == 0
+    args = SimpleNamespace(
+        batch=batch,
+        expect_acquisition_sha=source["manifest_sha256"],
+        expect_checkpoint=blocked["counts"]["checkpoint_sha256"],
+        filing=[ident],
+        apply=False,
+        reopen=False,
+    )
+    run = partial(dts26.run, args, root=workflow.research, acquisition_root=workflow.root)
+    database = workflow.research / ingestion.CHECKPOINT
+    before = database.read_bytes()
+    if structured:
+        args.apply = True
+        with pytest.raises(ValueError, match="DTS26_XBRL_NOT_EXCLUDED"):
+            run()
+        assert database.read_bytes() == before
+        return
+
+    checked = run()
+    assert checked["would_change"] == 1 and database.read_bytes() == before
+    args.apply = True
+    applied = run()
+    assert applied["changed"] == 1
+    assert applied["projected_checkpoint"] == checked["projected_checkpoint"]
+    with pytest.raises(ValueError, match="DTS26_BATCH_CHECKPOINT_CHANGED"):
+        run()
+    args.expect_checkpoint = applied["projected_checkpoint"]
+    assert run()["changed"] == 0
+    args.reopen = True
+    with pytest.raises(ValueError, match="DTS26_REOPEN_REQUIRES_STRUCTURED_EVIDENCE"):
+        run()
+
+    # A resumed worker must reuse the terminal row, never call the extractor for it.
+    monkeypatch.setattr(pipeline.LocalExtraction, "extract", no_activity)
+    result = ingestion.execute(*workflow.arguments, worker=workflow.worker, acquire=no_activity)
+    assert result["status"] == "COMPLETE_WITH_REVIEW_GAPS"
+    assert result["counts"]["no_structured_xbrl_filings"] == 1
+    assert result["counts"]["accounting_checked"] == 2
+    assert result["counts"]["blocked_extractions"] == 0
+    manifest = Path(result["ingestion_manifest"])
+    _, report = pipeline.task9.checked(manifest.with_name("remaining_blockers.json"))
+    assert ident not in {row["filing"] for row in report["filings"]}
+    assert [row["filing"] for row in report["no_structured_xbrl"]] == [ident]
+    pub = Path(result["research_publication"]["manifest"])
+    _, doc = pipeline.task9.checked(pub)
+    assert doc["status"] == "COMPLETE_WITH_EXTRACTION_GAPS"
+    assert all(result[gate] is False for gate in ingestion.GATES)
+    assert workflow.dry()["last_processed_batch"] == batch
+    published_bytes = pub.read_bytes()
+
+    with closing(pipeline.open_work(database)) as db, db:
+        binding = json.loads(
+            db.execute("SELECT binding FROM filing WHERE id=?", (ident,)).fetchone()[0]
+        )
+        identity = pipeline.fingerprint([ident, binding["original_sha256"], binding["extractor"]])
+        db.execute(
+            "INSERT INTO extraction VALUES (?,?,?)",
+            (identity, "fixture", pipeline.json_text(dts26.prior_binding(binding))),
+        )
+
+    # A subsequent evidence recheck may discover a seed for the same bound originals.
+    inspect_original = dts26.inspect_original
+
+    def newly_detected_seed(*args):
+        evidence, _ = inspect_original(*args)
+        return evidence, {"https://example.test/taxonomy.xsd"}
+
+    monkeypatch.setattr(dts26, "inspect_original", newly_detected_seed)
+    reopened = run()
+    assert reopened["changed"] == 1
+    assert reopened["projected_checkpoint"] == checked["before_checkpoint"]
+    assert workflow.dry()["open_processing_batches"][0]["blocked_extractions"] == 1
+    assert pub.read_bytes() == published_bytes
+    with closing(pipeline.open_work(database)) as db:
+        assert db.execute("SELECT id FROM extraction WHERE id=?", (identity,)).fetchone() is None
 
 
 def test_invalid_acquisition_or_worker_sha_and_failed_worker_preserve_receipts(workflow):

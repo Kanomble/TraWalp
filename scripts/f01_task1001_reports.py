@@ -14,6 +14,7 @@ import f01_task1001_export as export
 import f01_task1001_pipeline as pipeline
 import f01_task1001_rules as rules
 from f01_readiness_inventory import digest
+from f01_task1002_no_xbrl import STATUS as NO_XBRL
 from run_f01_task100 import csv_rows, sec, write_json
 
 from trading_system.data.market_sessions import regular_session_bounds, trading_sessions_between
@@ -349,6 +350,9 @@ def publish(root, work, policy, code, *, audit=False, cohorts=None):
         binding["report_and_engine_code"]["scripts/f01_task1002_state.py"] = digest(
             pipeline.REPO / "scripts/f01_task1002_state.py"
         )
+        if statuses.get(NO_XBRL):
+            path = "scripts/f01_task1002_no_xbrl.py"
+            binding["report_and_engine_code"][path] = digest(pipeline.REPO / path)
     publication_id = pipeline.fingerprint(binding)[:24]
     target = root / publication_id
     if target.exists():
@@ -398,7 +402,9 @@ def publish(root, work, policy, code, *, audit=False, cohorts=None):
             },
         )
         has_extraction_gaps = bool(
-            statuses.get("TECHNICAL_EVIDENCE_INCOMPLETE") or statuses.get("DTS_BLOCKED")
+            statuses.get("TECHNICAL_EVIDENCE_INCOMPLETE")
+            or statuses.get("DTS_BLOCKED")
+            or statuses.get(NO_XBRL)
         )
         status = (
             "COMPLETE_WITH_EXTRACTION_GAPS"
@@ -415,6 +421,7 @@ def publish(root, work, policy, code, *, audit=False, cohorts=None):
             "",
             f"Status **{status}**. Scope **{scope_label}**.",
             f"{len(states)} gebundene Filings. Letztes gebundenes Filing {end}.",
+            f"Originalsets ohne strukturiertes XBRL: {statuses.get(NO_XBRL, 0)}.",
             "",
             "| Kennzahl | Roh | Bisher qualifiziert | Neu Research-verifiziert | "
             "Original/PIT | Review |",

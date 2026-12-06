@@ -501,6 +501,28 @@ def extract_filing(job, row, source, closure, code, processor):
             }
         )
     fatal = [issue for issue in issues if issue.get("category") != "INCOMPATIBLE_DOCUMENT_FORMAT"]
+    primary = row.get("primary")
+    verified_xml_alternative = (
+        len(selected) == 1
+        and selected[0].get("role") == "SEC_EXTRACTED_INSTANCE"
+        and selected[0].get("verified_instance_facts") == len(observations) > 0
+        and any(
+            not doc["selected"]
+            and doc["format"] == "INLINE_XBRL"
+            and doc["source"]["filename"] == primary
+            for doc in documents
+        )
+        and bool(fatal)
+        and all(
+            issue.get("document") == primary
+            and issue.get("code") == "ix11.13.1.2:relationshipToRef"
+            for issue in fatal
+        )
+    )
+    if verified_xml_alternative:
+        for issue in fatal:
+            issue["disposition"] = "REJECTED_INLINE_CANDIDATE"
+        fatal = []
     complete = len(selected) == 1 and bool(observations) and not fatal
     shard = {
         "contract": "F01_TASK9_ARELLE_FILING_V1",
@@ -512,6 +534,11 @@ def extract_filing(job, row, source, closure, code, processor):
         "documents": documents,
         "issues": issues,
         "observations": observations,
+        **(
+            {"selection_basis": "VERIFIED_SEC_EXTRACTED_INSTANCE"}
+            if verified_xml_alternative
+            else {}
+        ),
     }
     if not complete:
         digest = sha(d6.json_bytes(shard))

@@ -228,6 +228,7 @@ class PairedBook:
 
     def __init__(self, rows, mode):
         self.base = sec.book(rows, mode)
+        self.quality = self.base.quality
         self.by_cik = self.base.by_cik
 
     def select(self, cik, session):

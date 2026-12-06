@@ -3,9 +3,11 @@
 import json
 
 import f01_task1001_pipeline as pipeline
+from f01_task1002_no_xbrl import STATUS as NO_XBRL
+from f01_task1002_no_xbrl import valid_binding
 
 CHECKED = {"RESEARCH_QUALIFIED", "RESEARCH_COMPLETE_WITH_GAPS"}
-OUTCOMES = CHECKED | {"DTS_BLOCKED", "TECHNICAL_EVIDENCE_INCOMPLETE"}
+OUTCOMES = CHECKED | {"DTS_BLOCKED", "TECHNICAL_EVIDENCE_INCOMPLETE", NO_XBRL}
 REVIEW_TABLE = "ingestion_dts_review"
 
 
@@ -30,7 +32,8 @@ def batch_state(db, name, policy, jobs=None, *, published=False):
             )
         }
     rows = db.execute(
-        "SELECT id,policy,token,outcome,binding FROM filing WHERE cohort=? ORDER BY id", (name,)
+        "SELECT id,policy,token,outcome,binding,metadata FROM filing WHERE cohort=? ORDER BY id",
+        (name,),
     ).fetchall()
     expected = None if jobs is None else {job.filing["filing"]: job for job in jobs}
     pipeline.require(
@@ -38,7 +41,7 @@ def batch_state(db, name, policy, jobs=None, *, published=False):
         "TASK1002_PROCESSING_CHECKPOINT_SCOPE_CHANGED",
     )
     filings = []
-    for ident, version, token, outcome, payload in rows:
+    for ident, version, token, outcome, payload, metadata in rows:
         binding = json.loads(payload) if payload else {}
         reason = binding.get("reason")
         status = "PROCESSING_PENDING" if version != policy else outcome
@@ -46,6 +49,12 @@ def batch_state(db, name, policy, jobs=None, *, published=False):
             status == "PROCESSING_PENDING" or (status in OUTCOMES and bool(token)),
             "TASK1002_INVALID_FILING_CHECKPOINT",
         )
+        if status == NO_XBRL:
+            pipeline.require(
+                (expected is None or expected[ident].original is not None)
+                and valid_binding(binding, version, json.loads(metadata), token),
+                "TASK1002_NO_XBRL_EVIDENCE_UNBOUND",
+            )
         review = reviews.get(ident)
         accepted = (
             status == "DTS_BLOCKED"
@@ -81,6 +90,8 @@ def batch_state(db, name, policy, jobs=None, *, published=False):
                 "review": review[1] if accepted else None,
             }
         )
+        if status == NO_XBRL:
+            filings[-1]["no_structured_xbrl"] = binding["no_structured_xbrl"]
     if expected is not None and not rows:
         filings = [
             {"filing": ident, "processing": "PROCESSING_PENDING", "checkpoint": None}
@@ -120,6 +131,7 @@ def summarize(filings, policy, facts=None, unqualified=0):
         ),
         "blocked_extractions": sum(not row.get("review") for row in blocked),
         "reviewed_extraction_gaps": sum(bool(row.get("review")) for row in blocked),
+        "no_structured_xbrl_filings": sum(row["processing"] == NO_XBRL for row in filings),
         "runtime_blocked": sum(
             row.get("reason") == "LOCAL_ARELLE_RUNTIME_UNAVAILABLE" for row in blocked
         ),

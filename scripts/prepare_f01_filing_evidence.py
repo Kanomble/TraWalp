@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from contextlib import closing
@@ -308,6 +309,30 @@ def documents(row, listing):
     return [primary, *(preferred or (instances if len(instances) == 1 else []))]
 
 
+def document_role(primary, name):
+    if name == "index.json":
+        return "SEC_DIRECTORY_INDEX"
+    if name == primary:
+        return "SEC_PRIMARY_DOCUMENT"
+    if (
+        primary
+        and primary.lower().endswith((".htm", ".html"))
+        and name == (primary.replace(".", "_") + ".xml")
+    ):
+        return "SEC_EXTRACTED_INSTANCE"
+    if re.search(r"(?:\.xsd|_(?:cal|pre|def|lab|ref)\.xml)$", name, re.IGNORECASE):
+        return "TAXONOMY_DOCUMENT"
+    return "ADDITIONAL_INSTANCE_CANDIDATE"
+
+
+def filing_document_roles(row, listing):
+    """Plan the bound download without changing historical filename selection or order."""
+    return {
+        name: document_role(row.get("primary"), name)
+        for name in dict.fromkeys(documents(row, listing) + taxonomy_files(listing))
+    }
+
+
 def acquire(rows, root, client):
     lock_path = root / ".download.lock"
     if bulk.exists(lock_path):
@@ -320,9 +345,7 @@ def acquire(rows, root, client):
                 print(f"{row['symbol']} {row['accession']}", file=sys.stderr)
                 listing, _ = get_document(client, root, row, "index.json")
                 directory = json.loads(listing)
-                for filename in dict.fromkeys(
-                    documents(row, directory) + taxonomy_files(directory)
-                ):
+                for filename in filing_document_roles(row, directory):
                     get_document(client, root, row, filename)
         finally:
             lock.seek(0)
@@ -780,13 +803,52 @@ def diagnostic_category(issue):
     return "XBRL_ERROR"
 
 
+def complete_instance_inventory(path, facts, source, cik):
+    """Prove that the selected SEC instance supplied every context-bound fact."""
+    raw = path.read_bytes()
+    if (
+        sha(raw) != source["sha256"]
+        or b"\x00" in raw
+        or re.search(rb"<!DOCTYPE|<!ENTITY", raw, re.I)
+    ):
+        return None
+    try:
+        instance = ET.fromstring(raw)
+    except ET.ParseError:
+        return None
+    if instance.tag != f"{{{XBRL}}}xbrl":
+        return None
+    expected = Counter(
+        (node.tag, node.get("contextRef"), node.get("unitRef"), node.get("id"))
+        for node in instance.iter()
+        if node.get("contextRef")
+    )
+    if not expected or any(
+        item.get("evidence_issue")
+        or item.get("source") != source
+        or not item.get("context")
+        or (item.get("unit_id") and not item.get("unit"))
+        for item in facts
+    ):
+        return None
+    actual = Counter(
+        (item["concept"], item["context_id"], item["unit_id"], item["fact_id"]) for item in facts
+    )
+    if actual != expected or not any(
+        str(item["context"].get("entity", "")).zfill(10) == cik for item in facts
+    ):
+        return None
+    return sum(expected.values())
+
+
 def extract_cached(row, folder, listing, processor, *, extended=False, advanced_concepts=()):
     entrypoints = documents(row, listing)
+    roles = filing_document_roles(row, listing)
     observations, alternatives, errors, sources, formats = [], [], [], {}, {}
     pattern = None if extended else FOCUS.get(row["symbol"])
     with tempfile.TemporaryDirectory(prefix="filing-", dir=processor.directory) as temporary:
         stage = Path(temporary)
-        for name in dict.fromkeys(entrypoints + taxonomy_files(listing)):
+        for name in roles:
             if not bulk.exists(folder / name):
                 errors.append({"document": name, "reason": "MISSING_CACHED_DOCUMENT"})
                 continue
@@ -807,7 +869,13 @@ def extract_cached(row, folder, listing, processor, *, extended=False, advanced_
                     }
                 )
                 alternatives.append(
-                    {"source": sources[name], "selected": False, "format": formats[name]}
+                    {
+                        "source": sources[name],
+                        "selected": False,
+                        "format": formats[name],
+                        "role": roles[name],
+                        "issue_counts": {formats[name]: 1},
+                    }
                 )
                 continue
             try:
@@ -824,6 +892,15 @@ def extract_cached(row, folder, listing, processor, *, extended=False, advanced_
                         "reason": str(error),
                         "category": "WORKER_ERROR",
                         "status": "MISSING_EVIDENCE",
+                    }
+                )
+                alternatives.append(
+                    {
+                        "source": sources[name],
+                        "selected": False,
+                        "format": formats[name],
+                        "role": roles[name],
+                        "issue_counts": {"WORKER_ERROR": 1},
                     }
                 )
                 continue
@@ -875,13 +952,21 @@ def extract_cached(row, folder, listing, processor, *, extended=False, advanced_
             selected = bool(parsed and not observations and not issues)
             if selected:
                 observations = parsed
+            instance_count = (
+                complete_instance_inventory(stage / name, parsed, sources[name], row["cik"])
+                if selected and extended and roles[name] == "SEC_EXTRACTED_INSTANCE"
+                else None
+            )
             alternatives.append(
                 {
                     "source": sources[name],
                     "observations": None if selected else parsed,
                     "selected": selected,
                     "format": formats[name],
+                    "role": roles[name],
+                    "issue_counts": dict(Counter(issue.get("code", "UNKNOWN") for issue in issues)),
                     "taxonomy_documents": taxonomy,
+                    **({"verified_instance_facts": instance_count} if instance_count else {}),
                     **(
                         {"advanced_validation": result.get("advanced_validation")}
                         if advanced_concepts

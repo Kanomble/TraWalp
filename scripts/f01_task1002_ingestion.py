@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import f01_task1001_pipeline as pipeline
 import run_f01_task99 as acquisition
 from f01_readiness_inventory import digest, read_database
-from f01_task1002_state import CHECKED, batch_state, summarize
+from f01_task1002_state import CHECKED, NO_XBRL, batch_state, summarize
 
 CONTRACT = "F01_TASK1002_SEC_INGESTION_V1"
 CHECKPOINT = "work.sqlite3"
@@ -113,6 +113,7 @@ class Publications:
     def proof(self, source, jobs, *, directory=None):
         name = f"TASK99:{source['plan_sha256']}"
         candidates = self.manifests
+        current = None
         if directory is not None:
             path = Path(directory) / "manifest.json"
             sha, doc = self.read(path)
@@ -161,6 +162,18 @@ class Publications:
                     "TASK1002_RESEARCH_DTS_REVIEW_UNBOUND",
                 )
             self.checked.add(path)
+            if state["no_structured_xbrl_filings"] and (self.root / CHECKPOINT).is_file():
+                if current is None:
+                    current = {
+                        row["filing"]: (row["processing"], row["checkpoint"])
+                        for row in work_state(self.root, source, jobs)["filings"]
+                    }
+                if any(
+                    current.get(row["filing"]) != (NO_XBRL, row["checkpoint"])
+                    for row in state["filings"]
+                    if row["processing"] == NO_XBRL
+                ):
+                    continue
             if state["filings"] and not state["pending"] and not state["blocked_extractions"]:
                 return state, {
                     "publication_id": doc["publication_id"],
@@ -274,6 +287,7 @@ def inspect(root, research, baseline_sha):
                     "batch": batch,
                     "pending": state["pending"],
                     "blocked_extractions": state["blocked_extractions"],
+                    "no_structured_xbrl_filings": state["no_structured_xbrl_filings"],
                 }
             )
     return open_processing, download, ready
@@ -328,7 +342,11 @@ def finalize(
         accounting_gaps = state["accounting_review_filings"] or any(
             r["processing"] == "RESEARCH_COMPLETE_WITH_GAPS" for r in state["filings"]
         )
-        review = acquisition_status == "COMPLETE_WITH_GAPS" or state["reviewed_extraction_gaps"]
+        review = (
+            acquisition_status == "COMPLETE_WITH_GAPS"
+            or state["reviewed_extraction_gaps"]
+            or state["no_structured_xbrl_filings"]
+        )
         status = "COMPLETE_WITH_REVIEW_GAPS" if review or accounting_gaps else "COMPLETE"
         processing = (
             "PROCESSING_COMPLETE_WITH_ACCOUNTING_GAPS"
@@ -441,9 +459,12 @@ def publish_report(root, report, rows, acquisition_status):
             "remaining_blockers.json": {
                 "reason": report["reason"],
                 "filings": [
-                    r for r in rows if r["processing"] not in CHECKED and not r.get("review")
+                    r
+                    for r in rows
+                    if r["processing"] not in CHECKED | {NO_XBRL} and not r.get("review")
                 ],
                 "reviewed_dts": [r for r in rows if r.get("review")],
+                "no_structured_xbrl": [r for r in rows if r["processing"] == NO_XBRL],
             },
         }.items():
             acquisition.task9.publish(stage / name, value)
@@ -455,7 +476,9 @@ def publish_report(root, report, rows, acquisition_status):
             f"- Verifizierte Originale {report['counts']['verified_originals']}\n"
             f"- Technisch extrahierte Filings {report['counts']['extracted']}\n"
             f"- Fachlich geprüfte Filings {report['counts']['accounting_checked']}\n"
-            f"- Blockierte Extraktionen {report['counts']['blocked_extractions']}\n",
+            f"- Blockierte Extraktionen {report['counts']['blocked_extractions']}\n"
+            "- Originalsets ohne strukturiertes XBRL "
+            f"{report['counts']['no_structured_xbrl_filings']}\n",
             encoding="utf-8",
         )
         acquisition.task9.publish(

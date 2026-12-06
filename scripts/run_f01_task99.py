@@ -360,7 +360,9 @@ def report(db, batch_dir, batch_id, plan, status):
             and all(result[name] is False for name in GATES),
             "TASK99_REPORT_BINDING_CHANGED",
         )
-        for name in ("plan.json", "filing_results.json"):
+        for name in ("plan.json", "filing_results.json", "filing_document_roles.json"):
+            if name == "filing_document_roles.json" and name not in result["files"]:
+                continue  # Earlier publications did not contain a role report.
             task9.checked(batch_dir / name, result["files"][name])
         return result
     rows = db.execute(
@@ -371,10 +373,29 @@ def report(db, batch_dir, batch_id, plan, status):
         {"cik": cik, "accession": accession, "status": state, "evidence": json.loads(proof)}
         for cik, accession, state, proof in rows
     ]
+    rows_by_accession = docket(plan)
+    document_roles = {
+        f"{item['cik']}/{item['accession']}": [
+            {
+                "filename": document["filename"],
+                "sha256": document["sha256"],
+                "role": task9.filing.document_role(
+                    rows_by_accession[(item["cik"], item["accession"])].get("primary"),
+                    document["filename"],
+                ),
+            }
+            for document in item["evidence"]["documents"]
+        ]
+        for item in filings
+        if item["status"] in {"ORIGINAL_VERIFIED", "REUSED_LOCAL_SOURCE_RECEIPTS"}
+    }
     result = summary(plan, status, counts=checkpoint_counts(db, batch_id)) | {
         "files": {
             "plan.json": batch_id,
             "filing_results.json": task9.publish(batch_dir / "filing_results.json", filings),
+            "filing_document_roles.json": task9.publish(
+                batch_dir / "filing_document_roles.json", document_roles
+            ),
         },
         "directory": str(batch_dir),
         "company_registry": [

@@ -272,7 +272,7 @@ def download_sec_filing(client, root, row):
     listing, source = SEC.get_document(client, root, row, "index.json")
     index = json.loads(listing)
     verify_sec_listing(index, row)
-    names = dict.fromkeys(SEC.documents(row, index) + SEC.taxonomy_files(index))
+    names = SEC.filing_document_roles(row, index)
     require(len(names) <= task9.DOCUMENTS_PER_FILING - 1, "SEC_DOCUMENT_COUNT_LIMIT")
     documents = [source]
     for name in names:

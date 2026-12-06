@@ -206,6 +206,15 @@ def test_partial_originals_and_registry_fast_resume(tmp_path, local_source, monk
     export = Path(completed["directory"]) / "filing_results.json"
     receipts = task9.checked(export, completed["files"][export.name])[1]
     assert len(receipts) == 3 and all(i["evidence"]["documents"] for i in receipts)
+    role_path = export.with_name("filing_document_roles.json")
+    roles = task9.checked(role_path, completed["files"][role_path.name])[1]
+    assert len(roles) == 3
+    for row in receipts:
+        documents = roles[f"{row['cik']}/{row['accession']}"]
+        assert [doc["role"] for doc in documents] == ["SEC_DIRECTORY_INDEX", "SEC_PRIMARY_DOCUMENT"]
+        assert [doc["sha256"] for doc in documents] == [
+            doc["sha256"] for doc in row["evidence"]["documents"]
+        ]
 
 
 def test_completed_registry_excludes_prior_batches_from_next_cohort(

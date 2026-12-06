@@ -96,6 +96,50 @@ def write_cached(folder, name, contents):
     (path / "source.json").write_text(json.dumps(meta), encoding="utf-8")
 
 
+def test_extracted_instance_inventory_requires_all_bound_facts(tmp_path):
+    raw = f'''<xbrl xmlns="{evidence.XBRL}" xmlns:t="urn:test">
+      <t:Assets contextRef="c" unitRef="u" id="f">10</t:Assets>
+      <t:Text contextRef="c" id="g">text</t:Text>
+    </xbrl>'''.encode()
+    path = tmp_path / "sample_htm.xml"
+    path.write_bytes(raw)
+    source = {"sha256": evidence.sha(raw)}
+    facts = [
+        {
+            "concept": "{urn:test}Assets",
+            "context_id": "c",
+            "unit_id": "u",
+            "fact_id": "f",
+            "context": {"entity": "59478"},
+            "unit": {"numerator": ["USD"]},
+            "source": source,
+        },
+        {
+            "concept": "{urn:test}Text",
+            "context_id": "c",
+            "unit_id": None,
+            "fact_id": "g",
+            "context": {"entity": "59478"},
+            "source": source,
+        },
+    ]
+    assert evidence.complete_instance_inventory(path, facts, source, CIK) == 2
+    assert evidence.complete_instance_inventory(path, facts[:1], source, CIK) is None
+    assert evidence.complete_instance_inventory(path, facts, source, "0000000001") is None
+    assert (
+        evidence.complete_instance_inventory(
+            path, [facts[0], facts[1] | {"source": {"sha256": "0" * 64}}], source, CIK
+        )
+        is None
+    )
+    assert (
+        evidence.complete_instance_inventory(
+            path, [facts[0] | {"unit": None}, facts[1]], source, CIK
+        )
+        is None
+    )
+
+
 def test_arelle_inline_context_dimension_and_original_source_binding(processor):
     row = ROW | {"primary": "sample.htm"}
     folder = processor.directory / "filing"

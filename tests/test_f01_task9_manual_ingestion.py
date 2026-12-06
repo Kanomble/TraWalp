@@ -660,6 +660,50 @@ def test_actual_dts_runtime_requires_matching_uri_and_verified_hash(actual_dts_c
     assert quarantine.read_bytes() == before
 
 
+@pytest.mark.parametrize("blocker", [None, "other_issue", "incomplete_instance", "unbound_dts"])
+def test_inline_relationship_error_allows_only_verified_sec_instance(
+    actual_dts_case, monkeypatch, blocker
+):
+    job, _, _, source, _ = actual_dts_case
+    primary = source["documents"][1]
+    xml = primary | {"filename": ROW["primary"].replace(".", "_") + ".xml"}
+    source = source | {"documents": [*source["documents"], xml]}
+    dependency = {"uri": DTS_URI, "sha256": pipeline.sha(DTS_BYTES)}
+    alternative = {
+        "selected": True,
+        "source": xml,
+        "format": "XBRL_DOCUMENT",
+        "role": "SEC_EXTRACTED_INSTANCE",
+        "taxonomy_documents": [dependency],
+    }
+    if blocker != "incomplete_instance":
+        alternative["verified_instance_facts"] = 1
+    issues = [{"document": ROW["primary"], "code": "ix11.13.1.2:relationshipToRef"}]
+    if blocker == "other_issue":
+        issues.append({"document": ROW["primary"], "code": "OTHER_INLINE_ERROR"})
+
+    def extract(*args, **kwargs):
+        return (
+            [observed(xml)],
+            [{"selected": False, "source": primary, "format": "INLINE_XBRL"}, alternative],
+            [dict(issue) for issue in issues],
+            source["documents"][1:],
+        )
+
+    monkeypatch.setattr(pipeline.filing, "extract_cached", extract)
+    processor = SimpleNamespace(release={"version": pipeline.filing.ARELLE_VERSION})
+    closure = {DTS_URI: {"status": "BOUND", "source": {"sha256": dependency["sha256"]}}}
+    if blocker:
+        with pytest.raises(ValueError, match="EXTRACTION_OR_DTS_INCOMPLETE"):
+            pipeline.extract_filing(
+                job, ROW, source, {} if blocker == "unbound_dts" else closure, CODE, processor
+            )
+        return
+    result = pipeline.extract_filing(job, ROW, source, closure, CODE, processor)
+    assert result["selection_basis"] == "VERIFIED_SEC_EXTRACTED_INSTANCE"
+    assert result["issues"][0]["disposition"] == "REJECTED_INLINE_CANDIDATE"
+
+
 def test_actual_dts_reselection_preserves_verified_original_report(tmp_path):
     legacy = tmp_path / "verified-originals.json"
     previous = {
