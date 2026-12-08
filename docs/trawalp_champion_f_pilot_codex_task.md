@@ -1,0 +1,39 @@
+# BT-04 · Erster Champion-F-Backtest mit MSFT und SPY
+
+**Ausführungsstand 07.12.2026:** Die Markt- und SEC-Diagnose ist durchgeführt. Der Einzeltitel-Scope erfüllt die Peer-Bedingung der eingefrorenen Strategie nicht. [Abnahmebericht und Restblocker](trawalp_bt04_evidence.md)
+
+Führe den ersten echten Development-Backtest von `F/configured/C1` mit dem neuen SEC-Research-Bestand durch. Verwende MSFT als handelbare Security und SPY als Benchmark. Dieser Auftrag führt die offenen Arbeiten aus BT-01 und den Pilotlauf aus BT-02 bis zur Abnahme zusammen. Übernimm den aktuellen Arbeitsstand des TraWalp-Repositories einschließlich der vorhandenen lokalen Starter.
+
+Der Kostenrahmen beträgt **0 €**. Verwende die vorhandenen Originale, lokale Rechenleistung und bei fehlender Evidenz frei zugängliche Quellen. Der Download der vorhandenen Kursseiten ist abgeschlossen. Bündle eine tatsächlich erforderliche unabhängige Evidenz- oder Accounting-Freigabe in einer Übergabe mit verlinkten Belegen. Bereite bis dahin alle abhängigen Eingaben so weit wie möglich vor und erledige unabhängige Schritte direkt. Halte den zentralen Projektstand unter `BT-04` aktuell.
+
+## Gebundene Eingaben
+
+| Eingabe | Bindung |
+| --- | --- |
+| Alpaca SIP/all, 1Day | Vier Originalseiten mit Receipts, `RAW_COMPLETE`, je 331 XNYS-Sitzungen vom 18.01.2022 bis 11.05.2023. SHA-256 des Ergebnismanifests `4a209c2862581114af0a3566720377c183c58083dd08b3a856212ea3dd187489`. [Rohdatenmanifest](</G:/TraWalpResearch/import-artifacts/f01-alpaca-history-raw-v1/46abaf035bb1638e10e645779995e59f3660effd248be1b33977d6d0c7105934/result.json>) |
+| SEC-Fundamentals | Ausgangs-Snapshot `6e1a5ff33a747b1e391ca7a8`. Manifest-SHA-256 `fa713a361cfe7f8879403b6175efb01ed5af9f6aba0afb92265cd96164461dc1`. [Fundamentalmanifest](</G:/TraWalpResearch/import-artifacts/f01-task1001-fundamental-expansion-v1/6e1a5ff33a747b1e391ca7a8/manifest.json>) |
+| Shares-Kandidat | MSFT CIK `0000789019`, SEC-Filing `0000950170-23-014423`, DEI-Beobachtung `51476ab0e742dfde0850af2d6faab2e089ba8f538dbb6e073a565b55f9fbf709`. 7.435.487.575 Stammaktien zum 20.04.2023, Acceptance am 25.04.2023 um 20:07:43 UTC. Erster prüfbarer Schluss am 26.04.2023, T+1-Open am 27.04.2023. [Kapitalstruktur- und Markt-Pilot](f01_task1005_targeted_capital_market_pilot.md) |
+
+## 1. Marktdaten bis zum nutzbaren Bundle qualifizieren
+
+1. Verifiziere die Eingaben und prüfe jede Rohseite und jeden Receipt gegen den Hash im Ergebnismanifest. Binde die Daily Bars anhand der Originalwerte und Quellenreferenzen in ein neues, versioniertes Task-10.0.3-Evidenzpaket. Verwende vorhandene Konverter oder ergänze einen wiederverwendbaren Importpfad für das Alpaca-Rohdatenmanifest. Erhalte die Originalbytes und Receipts.
+2. Belege die historischen Security-IDs und ihre durchgängigen Listing-Epochen für MSFT Common und SPY. Decke den gesamten Warm-up- und Ausführungszeitraum ab. Beschaffe datierte Originalnachweise zu Kapitalmaßnahmen und prüfe die Kompatibilität der Kurs-, EPS- und Shares-Basis. Binde die geprüften Angaben in separaten, vom Marktpaket referenzierten Belegen. Der Alpaca-Parameter `asof` belegt im Rohreceipt die Symbolzuordnung der Anfrage. Der Adjustierungsstichtag braucht seinen eigenen Beleg.
+3. Bereite das vollständig belegte Paket für den bestehenden unabhängigen Markt-Review vor. Verwende danach `run_f01_task1003.py --pilot-preflight` mit explizitem Evidenzmanifest, Review und beiden SHA-256-Werten. Gib die Pfade zum versiegelten `source_evidence_manifest.json` und zum nativen `market-bundle/manifest.json` aus. Letzteres ist der Eingang für Task 10.0. [Marktvertrag](f01_task1003_historical_market_security.md)
+
+## 2. Microsoft-Aktienzahl im SEC-Snapshot nutzbar machen
+
+1. Prüfe den exakten DEI-Fact anhand SEC-Original, Satzung und Equity-Notes. Belege alle wirtschaftlich relevanten Stammaktienklassen, Zeitverfügbarkeit, Version, Security-Zuordnung und Kapitalereignisse bis zur Entscheidung. Gleiche die Aktienzahl mit dem Bilanzwert vom 31.03.2023 ab und dokumentiere die unterschiedlichen Stichtage.
+2. Bereite den unabhängigen Kapitalstruktur-Review im bestehenden Task-10.0.4-Format vor. Führe `run_f01_task1005.py --evaluate` mit dem Task-10.0.3-Quellenmanifest und dem Kapitalstruktur-Review aus. Wenn alle Voraussetzungen außer der formalen Accounting-Zulassung erfüllt sind, implementiere die eng gebundene Regel mit Regressionstest und bereite ihre Freigabe vor. Prüfe konkurrierende zeitgleich sichtbare Werte und die Ablehnung ungeprüfter Fälle.
+3. Führe die zugelassene Beobachtung über den regulären Accounting- und Publikationspfad in einen neuen, isolierten Research-Snapshot. Halte den ursprünglichen Snapshot, historische Prüfsiegel und die aktive SEC-Verarbeitung unverändert. Prüfe über den normalen Champion-F-Reader, dass `shares_outstanding` am Entscheidungsschluss im vorgesehenen Qualitätsmodus verfügbar ist. Liefere das tatsächlich verwendete Fundamentalmanifest mit SHA-256. [Shares-Zulassungsvertrag](f01_task1005_targeted_capital_market_pilot.md)
+
+## 3. Gemeinsamen Preflight prüfen und den Backtest ausführen
+
+1. Verwende den Task-10.0-Runner mit den beiden konkreten Manifesten. Prüfe `strict` und `expanded-research` im Development-Scope. Vergleiche die Session- und Warm-up-Berechnung des Markt-Loaders mit der tatsächlichen Datenabdeckung. Prüfe am 26.04.2023 die übrigen Pflichtinputs, insbesondere die Faktor- und Peer-Verfügbarkeit für MSFT. Verwende ausschließlich das vom gemeinsamen Preflight gelieferte auswertbare Fenster.
+2. Starte den echten Replay für jeden abnahmefähigen Modus mit dem bestehenden `scripts/run_f01_backtest_local.py --run` und explizitem `--period development`, `--quality`, `--fundamentals-manifest` und `--market-manifest`. Führe den begrenzten Pilot selbst aus, wenn er kurz läuft. Für einen längeren Lauf liefere einen einzigen kopierbaren PowerShell-Aufruf für die lokale Ausführung. Dieser Aufruf muss die tatsächlichen Artefaktpfade enthalten, beide nötigen Schritte bündeln und beim ersten nicht bestandenen Schritt mit lesbarer Diagnose stoppen. Verwende die vorhandene Prüflogik und das Laufprotokoll des Launchers.
+3. Wenn der Preflight eine verbleibende Datenlücke, ein unzureichendes Universum oder eine fehlende Fachfreigabe nachweist, bearbeite sie im zulässigen Pilotumfang. Gib bei einem echten Restblocker die betroffene Session, Security, Eingabe oder Prüfung sowie den kleinsten noch offenen Nachweis an. Bei Bedarf fasse mehrere offene Freigaben zusammen. Strategieparameter, Peer-Regeln, Kosten, Schwellen und Ausführungslogik bleiben an `F/configured/C1` gebunden. [Champion-F-Runbook](f01_task100_sec_rebaseline.md)
+
+## Abnahme
+
+- Für mindestens einen Qualitätsmodus existiert eine echte Veröffentlichung mit `COMPLETE_BACKTEST_BASELINE` und `RESEARCH_ONLY`. Prüfe Git-Stand, beide Eingangsmanifeste, Preflight-Referenz und Dateihashes der veröffentlichten Artefakte. Ein vorbereiteter Startbefehl zählt als bereitgestellter Lauf, bis das Ergebnis vorliegt.
+- Zeige den tatsächlich geprüften Zeitraum, die Kandidatenentscheidungen, Positionen, Ausführungen, modellierten Kosten, Equity und den zeitgleichen SPY-Vergleich, soweit er für das gesamte Ergebnisfenster geprüft vorliegt. Null Trades sind ein gültiges Simulationsergebnis, wenn die Entscheidungsprüfung und die Gründe dokumentiert sind. Für einen blockierten Modus bleibt die genaue Ursache im Bericht sichtbar.
+- Kennzeichne den Lauf als technischen Einzeltitel-Piloten. Aussagen zur Strategieperformance für ein breiteres Universum brauchen eine eigene Abnahme. Dokumentiere den Projektstand und verlinke Ergebnis, Laufprotokoll und den ausführbaren lokalen Aufruf. Bei fehlender unabhängiger Freigabe oder fehlendem auswertbaren Fenster erfasse den tatsächlich erreichten Teilabschluss und den nachgewiesenen Blocker.

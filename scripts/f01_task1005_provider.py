@@ -110,7 +110,7 @@ def authorized_scope(args):
     return auth, end, basis, [("SPY", [probe]), *((s, d) for s, d in remaining if d)]
 
 
-def page_sessions(raw, symbol, days, seen):
+def page_sessions(raw, symbol, days, seen, *, zero_trade_days=None):
     payload = json.loads(raw, parse_float=Decimal)
     bars = payload["bars"] or {}
     require(isinstance(bars, dict) and set(bars) <= {symbol}, "PILOT_PROVIDER_UNEXPECTED_SYMBOL")
@@ -122,11 +122,26 @@ def page_sessions(raw, symbol, days, seen):
             day in days
             and day not in seen
             and day not in found
-            and local.time() == clock.min
-            and transport.valid_bar((row["t"], *(row[k] for k in ("o", "h", "l", "c", "v")))),
+            and (zero_trade_days is None or day not in zero_trade_days)
+            and local.time() == clock.min,
             "PILOT_PROVIDER_INVALID_DUPLICATE_OR_OUT_OF_SCOPE_BAR",
         )
-        found.add(day)
+        prices = tuple(row[key] for key in ("o", "h", "l", "c"))
+        if transport.valid_bar((row["t"], *prices, row["v"])):
+            found.add(day)
+            continue
+        # A flat provider observation with no trades is evidence of a gap.
+        # The strict pilot caller leaves this option disabled.
+        require(
+            zero_trade_days is not None
+            and all(
+                type(row.get(key)) in (int, Decimal) and row[key] == 0 for key in ("v", "n", "vw")
+            )
+            and len(set(prices)) == 1
+            and transport.valid_bar((row["t"], *prices, 1)),
+            "PILOT_PROVIDER_INVALID_DUPLICATE_OR_OUT_OF_SCOPE_BAR",
+        )
+        zero_trade_days.add(day)
     cursor = payload.get("next_page_token")
     require(
         cursor is None
