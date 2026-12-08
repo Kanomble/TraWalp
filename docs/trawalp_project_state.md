@@ -56,6 +56,16 @@ Der neue Canonical-A-V1-Pfad funktioniert für einen real verifizierten Sieben-E
 
 **Speicher und nächste Arbeit am 08.12.2026 · STORAGE-STATUS-20261208.** Auf `SEC-integration` bei `98111929294a264eb35642c33d77338858de6e5c` waren auf G: 57,79 GiB frei. Die geprüfte Löschliste weist weiterhin 0 freigabefähige Bytes aus. Fachlich hat der 2022er Champion-F-Peer- und Aktienzahlennachweis Vorrang. Parallel den ersten wiederherstellbaren Archivteilbaum prüfen. [Prüfung](#storage-status-20261208--speicherstand-und-nächste-arbeit)
 
+**BT-05 geplant am 08.12.2026.** Auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` ist die 2022er SIC-Prüfung als Einstieg für Champion F und 2021–2026 als gemeinsamer Zielzeitraum für Champion F und Advanced im uncommittierten Dokumentationsstand festgelegt. [Auftrag](trawalp_backtest_codex_tasks.md#bt-05-champion-f-sic-prüfung-2022-und-backtests-20212026)
+
+**BT-05 Ausführung am 08.12.2026.** Auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` im uncommittierten Arbeitsstand ist SIC 7372 für acht Titel an 155 gemeinsamen Sitzungen 2022 belegt. Für die Gruppe und SPY liegen je 474 SIP-Sitzungen mit Vorlauf vor. Champion F bleibt bei fehlenden qualifizierten Aktienzahlen und Bewertungsinputs im Preflight. Advanced 2025 ist in einem ergänzenden Entwicklungsvergleich für alle zwölf Monate ausgewertet. [BT-05 Ergebnis](#bt-05--sic-zielgruppe-und-backtestfortschritt-20212026)
+
+**BT-06 geplant am 08.12.2026.** Auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` ist im uncommittierten Dokumentationsstand die gezielte Qualifikation der acht SIC-7372-Titel für einen gemeinsamen Champion-F-Stichtag 2022 festgelegt. [Codex-Auftrag](trawalp_backtest_codex_tasks.md#bt-06-champion-f-bewertung-für-sic-7372-qualifizieren)
+
+**BT-06 Ausführung am 08.12.2026.** Auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` im uncommittierten Arbeitsstand ist die Bewertung für die feste SIC-7372-Gruppe an allen 155 Sitzungen in beiden Modi blockiert. Acht SEC-Cover und die SIP-Kursabdeckung sind nachgeprüft. Zusätzlich zeigt die SEC-Diagnose an keinem Stichtag einen positiven operativen Zwölfmonats-Cashflow für SPLK und SAIL gleichzeitig. Champion F bleibt `NOT_EXECUTED`. [BT-06 Ergebnis](#bt-06--historische-champion-f-bewertung-für-sic-7372)
+
+**SEC-Nachtlauf am 08.12.2026 · SEC-NACHTLAUF-20261208.** Auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` zeigte eine lesende Stichprobe 1.914 offene Filing-Checkpoints im vorhandenen 40-Emittenten-Batch. Die gemeinsame CLI priorisiert dessen Verarbeitung. Die nächste Kohorte mit bis zu 40 weiteren CIKs kann nach abgeschlossenem Processing beim nächsten Aufruf geplant werden. [Prüfung](#sec-nachtlauf-20261208--historische-sec-erweiterung-per-nachtlauf)
+
 | Gegenstand | Implementierung | Belegte Validierung | Freigabe oder Grenze |
 | --- | --- | --- | --- |
 | Core, A–F, F/configured/C1 | `IMPLEMENTED` | `VALIDATED_REAL_DATA` in gebundenen historischen Läufen | `RESEARCH_ONLY`; keine neue aktuelle qualifizierte Forward-Rangliste |
@@ -100,7 +110,7 @@ Die letzten vorhandenen Real-Gates wurden für diese Baseline nicht erneut gesta
 
 ## 3. Project Goals & Scope
 
-**Aktueller Arbeitsumfang.** TraWalp baut den nachweisbaren Research-Datenbestand aus und nutzt ihn für historische Backtests ab mindestens 2022. Paper Trading und Shadow Journaling sind zurückgestellt. Der Advanced-Holdout ist ein getrennter Research-Pfad, der bei ausreichender Evidenz als Datenauswertung läuft.
+**Aktueller Arbeitsumfang.** TraWalp baut den nachweisbaren Research-Datenbestand aus und nutzt ihn für historische Backtests von 2021 bis einschließlich 2026. Paper Trading und Shadow Journaling sind zurückgestellt. Der Advanced-Holdout ist ein getrennter Research-Pfad, der bei ausreichender Evidenz als Datenauswertung läuft.
 
 Ziel ist ein reproduzierbarer lokaler Research-Bestand, in dem Fundamentalwerte, Kurse und handelbare Wertpapiere zum damaligen Entscheidungszeitpunkt zusammenpassen. Die erste erweiterte Kohorte umfasst 50 Emittenten und den separat behandelten Benchmark SPY. Kostenlose Quellen und lokale Datenhaltung sind Projektvorgaben. Dokumentierter Tarif, erfolgreiche Datenantwort, Lizenz zur Aufbewahrung und fachliche Zulassung sind eigenständige Nachweise.
 
@@ -219,6 +229,10 @@ Der aktive produktive Pfad und das E.11-Research-Paket teilen Teile der Fachlogi
 **Filing-Lücken.** D.6 maß 2.352 unterschiedliche fehlende periodische Original-Accessions für die erweiterte Kohorte. D.11 fand für diese 2.352 Paare kein Originalverzeichnis im geprüften Cache. Für weitere 336 periodische Paare waren Index- und Dokumentnamen gelistet und die Arelle-Shard-Größen abgleichbar. Originalbytes und neue fachliche Zulassung bleiben unverifiziert. Offene Fachfälle umfassen ACN Issuer Shares, CAT/COST Warm-up-OCF, NVDA PPE-only-CapEx, vollständige konsolidierte Debt-Komponenten und ROIC. E.13-Paritätsanker lieferten Total Debt 4/77, Operating Income 65/77, EBITDA 47/77, CapEx 54/77, OCF 65/77, FCF 46/77 und ROIC 0/77. [D.11 Preflight](f01_historical_50_research_preparation.md) · [D.6 Inventar](../reports/f01_historical_50_preflight.json) · [E.5 Findings](../reports/f01_historical_pit_qualification_audit.md)
 
 ## 8. Market Data & Historical Coverage
+
+**Champion-F-Kursbasis des SIC-Piloten.** Für acht Aktien der SIC-Gruppe 7372 und SPY sind 474 Sitzungen vom 28.09.2020 bis 15.08.2022 belegt. Die Kursbasis kombiniert frühere 2022er Research-Seiten mit drei gezielten Alpaca-Basic-Antworten. Die Harmonisierung der Preisbasis mit EPS, Aktienzahlen und Kapitalmaßnahmen bleibt für die Marktfreigabe offen. [Kursabdeckung](</G:/TraWalpResearch/import-artifacts/f01-bt05-sic-2022-v1/target-market-coverage.json>)
+
+**Champion-F-Bewertungsdiagnose für SIC 7372.** Der BT-06-Starter trennt die zugelassenen SEC-Eingaben je Stichtag von der Diagnose aus SEC Companyfacts mit exakter Acceptance-Zeit. Am 03.01.2022 liegen für alle acht Titel und SPY unveränderte und vollständig adjustierte SIP-Schlüsse vor. Bei ATVI, MSFT, ORCL und SPY weichen die Schlusskurse ab. Der Markt- und Security-Join bleibt ohne gemeinsame Bewertungsbasis unqualifiziert. [Starter](../scripts/run_f01_bt06.py) · [Diagnosedaten](</G:/TraWalpResearch/import-artifacts/f01-bt06-valuation-2022-v1/result.json>)
 
 **Historische Research-Kurse 2022.** Der Advanced-Starter bindet die SIP-Tageskurse auf unveränderter und vollständig adjustierter Basis einschließlich Trainingsvorlauf ab Januar 2021 und Zielkursen bis 01.02.2023. Die Originalantworten liegen als isolierte Research-Evidenz vor. [Starter](../scripts/run_f01_historical_2022.py)
 
@@ -359,7 +373,7 @@ Die [Task-Timeline](</G:/TraWalpResearch/import-artifacts/f01-project-state-base
 | Reihenfolge | Prio und Arbeit | Abhängigkeit und prüfbares Ergebnis | Freigabe / offline |
 | --- | --- | --- | --- |
 | Jetzt | P0 **Research-Datenbank ausbauen** | SEC-Originale und Arelle-Extraktionen für die historische Datenabdeckung weiterverarbeiten. Zeitbezogene Markt-, Aktienzahl- und Security-Evidenz für die Backtests ab 2022 ergänzen. | Qualifizierte Daten im Research-Bestand nutzbar machen. [BT-HIST-2022](trawalp_backtest_codex_tasks.md#bt-hist-2022-nächste-historische-backtests-ab-2022) |
-| Jetzt | P0 **Champion-F-Datenfenster 2022 qualifizieren** | Die 2022er SEC-Originale für Aktienzahl und Common-Klassen prüfen, zeitpunktbezogene SIC-Peergruppen bestimmen und Marktdaten für eine qualifizierte gemeinsame Gruppe binden. | Advanced 2022 ist ausgewertet. Für Champion F liegt eine Prüfliste zu 1.259 zurückgestellten Aktienzahlbeobachtungen vor. [BT-HIST-2022](#bt-hist-2022--historischer-advanced-backtest-und-champion-f-preflight) |
+| Jetzt | P0 **Historischen SIC-7372-Kandidatenbestand erweitern** | Historische Listing-, Aktienzahl- und Bewertungsnachweise für Adobe und Salesforce prüfen. Die Kandidatenauswahl am jeweiligen Entscheidungsschluss mit unveränderten Champion-Regeln neu berechnen. | BT-06 ergibt für die feste Acht an 155 Sitzungen keinen bewertbaren Stichtag. Beide Erweiterungskandidaten haben historische SIC- und 13F-Belege. [BT-06 Ergebnis](#bt-06--historische-champion-f-bewertung-für-sic-7372) |
 | 0 | P0 **Task 9.6 Offline-Meilenstein** | Quellenabgleich, Shares-Diagnose, SEC- und SPY-Preflights veröffentlicht. [Task-9.6-Manifest](</G:/TraWalpResearch/import-artifacts/f01-task96-historical-acquisition-v1/81950c9139bb87880983c70bd1f89e6d2260ed7880c6583191b0209d6c90fa7e/manifest.json>) | Keine Provideranfrage. |
 | 1 | P0 **Erster autorisierter SPY-Block** | Historische SIP/all-Berechtigung, Aufbewahrung und Backup klären. 2016er Block mit Rohseiten und Checkpoints ausführen. [Task-9.6-Runbook](f01_task96_historical_acquisition_runbook.md) | Separate Genehmigung. |
 | 2 | P0 **Task 9.6 Security und Issuer-Daily** | Epochen, Actions und Exits klären. Daily-Plan darauf begrenzen. [Task-9.5-Audit](f01_task95_historical_data_readiness.md) | Separate Autorisierung je Datenblock. |
@@ -999,6 +1013,57 @@ Historische Task-IDs und Commit-/Auditbindungen stehen in der [vollständigen Ti
 - **Ergebnis** G: hat 62.054.322.176 freie Bytes (57,79 GiB), F: meldet 127.075.520.512 freie Bytes (118,35 GiB). Die physische Datenträgerzuordnung war über die Windows-Abfrage aus dieser Sitzung nicht prüfbar. Die Inventur vom 07.12. nennt 0 bestätigte Löschbytes und ein ungeprüftes Archivziel mit ausstehendem Restore-Test. Die Pfade der großen SEC-/DTS- und Arelle-Teilbäume bleiben gebunden. Der separate Pytest-Ordner `tw-alpaca-test-d7f1` enthält 121 Dateien mit 435.762 logischen Bytes und ist lediglich ein Prüfposten. Keine neue Gesamtinventur und keine Löschung.
 - **Nächster Schritt** Für Champion F zuerst die historische SIC-Verteilung als Auswahlprüfung auswerten. Nur bei einer Gruppe mit mindestens acht geeigneten Titeln gezielt Aktienzahl- und Kursnachweise binden. Parallel einen in sich geschlossenen älteren Arelle-Teilbaum auf Abhängigkeiten und Wiederherstellung am möglichen Archivziel F: prüfen. Eine Freigabeliste soll die nachgewiesene Platzersparnis je Pfad enthalten. [Letzte Löschprüfung](</G:/TraWalpResearch/import-artifacts/f01-research-ready-v1/storage/cleanup_review.json>) · [Champion-Aktienzahlen](</G:/TraWalpResearch/import-artifacts/f01-historical-backtest-2022-v1/champion-shares-review-queue.json>)
 
+#### BT-05-PLAN – Champion-F-SIC-Prüfung 2022 und Backtests 2021–2026
+
+- **Datum und Git-Stand** 2026-12-08, `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1`, uncommittierte Dokumentation.
+- **Status** COMPLETED für den Auftrag. Historische SIC-Prüfung und weitere Backtests stehen aus.
+- **Ziel und Ergebnis** Der Auftrag bindet die 2022er SIC-Prüfung an den bestehenden Champion-Vertrag und unterscheidet ausreichende Gruppen, belegte zu kleine Gruppen und fehlende Quellen. Der langfristige Auswertungsumfang für beide Strategien reicht von 2021 bis einschließlich 2026. Er umfasst separate Jahresberichte, Vorlauf vor 2021 und die bestehenden Holdout-Grenzen.
+- **Prüfungen** Bestehende SIC-Präfixlogik und Acht-Titel-Grenze im Code geprüft. Den 320-Sitzungen-Vorlauf für den 04.01.2021 mit dem lokalen XNYS-Kalender berechnet. Task-Links und `git diff --check` geprüft. Es wurde kein neuer Backtest gestartet.
+- **Nächster Schritt** BT-05 mit den 251 Entscheidungsschlüssen 2022 beginnen. [Codex-Auftrag](trawalp_backtest_codex_tasks.md#bt-05-champion-f-sic-prüfung-2022-und-backtests-20212026)
+
+#### BT-05 – SIC-Zielgruppe und Backtestfortschritt 2021–2026
+
+- **Datum und Git-Stand** 2026-12-08, `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1`, uncommittierter Arbeitsstand.
+- **Status** PARTIAL für das Gesamtziel 2021–2026. SIC-Zählung, gezielte Kurslückenschließung und ergänzende Advanced-Auswertung umgesetzt.
+- **Historische SIC-Evidenz** 251 Entscheidungsschlüsse, 50 CIKs mit mindestens einem datierten SIC-Zeugen, sieben SEC-Quartalsauszüge und 126 zusätzliche periodische Cover-Beobachtungen für die über den bisherigen 29er-Scope hinausgehenden Kandidaten. Zeitpunkte aus den SEC-Auszügen werden mit einer Minute konservativem Abstand zum Entscheidungsschluss verwendet. SIC 7372 erreicht acht gleichzeitig zugeordnete Titel vom 03.01. bis 15.08.2022 in 155 Sitzungen. Die acht Titel sind ATVI, MSFT, CTXS, ANSS, ORCL, SPLK, DOMO und SAIL. [SEC-Datengrundlage](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets)
+- **Champion F** Je 474 SIP-Sitzungen für acht Titel und SPY einschließlich Vorlauf vom 28.09.2020. Drei neue Alpaca-Basic-Antworten decken die ermittelten Lücken. Aus acht gehashten SEC-Covern wurden elf datierte DEI-Aktienzahlangaben erfasst. Der native Aktienzahl-Audit konnte in dieser Sitzung wegen `WinError 5` keinen der acht historischen Shard-Pfade erneut prüfen. Er hat keine zusätzlichen Issuer-Shares zugelassen. Der publizierte Reader liefert im gemeinsamen Fenster keine qualifizierten Aktienzahlen, positiven EPS oder positiven EBITDA-/EBIT-Eingänge. Der reguläre Champion-F-Preflight meldet `COMPLETE_WITH_DATA_GAPS` und `NOT_EXECUTED`. [Preflight](</G:/TraWalpResearch/import-artifacts/f01-task100-champion-sec-rebaseline-v1/cfd060693ec91fb2fb7b/final_report.md>)
+- **Advanced** Je Jahr 2021–2026 liegen 0, 12, 0, 8, 12 und 1 gepaarte Monatsauswertungen vor. Der neue Replay verwendet gebundene Labels passender Aktienklassen aus 2021–2022 sowie jeweils bereits ausgereifte spätere Labels. Training aus 2023 fehlt. 2025 betragen die Mittelwerte netto 3,96 % für Ridge und 1,60 % für das Cashflow-Ranking je 21 Sitzungen. Der ältere 2022er Lauf bleibt als eigene Auswertung erhalten.
+- **Tests und Wiederaufnahme** Ruff, sieben gezielte Tests, realer SIC-Lauf mit Offline-Wiederholung und separate Prüfung der 251 Tage, 155 Gruppensitzungen, acht Original-Cover, lückenlosen SIP-Abdeckung und zeitlich getrennten Advanced-Folds.
+- **Nächster Schritt** Für die SIC-7372-Gruppe zeitgenössische Bewertungsinputs und die gemeinsame Basis für Aktienzahlen, Kurs und EPS qualifizieren. Für Advanced die Trainingsdaten vor 2021 und die noch offenen Testmonate gezielt schließen. Ende 2026 bleibt an die bestehenden Holdout-Grenzen gebunden.
+- **Evidenz** [SIC-Bericht und jährliche Abdeckung](</G:/TraWalpResearch/import-artifacts/f01-bt05-sic-2022-v1/sic-census.json>) · [Kursabdeckung](</G:/TraWalpResearch/import-artifacts/f01-bt05-sic-2022-v1/target-market-coverage.json>) · [Aktienzahl-Fundstellen](</G:/TraWalpResearch/import-artifacts/f01-bt05-sic-2022-v1/target-share-cover-witnesses.json>) · [Advanced-Replay](</G:/TraWalpResearch/import-artifacts/f01-bt05-sic-2022-v1/advanced-additional-replay.json>)
+
+#### BT-06-PLAN – Champion-F-Bewertung für SIC 7372
+
+- **Datum und Git-Stand** 2026-12-08, `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1`, uncommittierte Dokumentation.
+- **Status** COMPLETED für die Aufgabenformulierung. Datenqualifikation und Replay stehen aus.
+- **Ziel und Ergebnis** Der Auftrag bindet die acht historischen SIC-7372-Titel und die bestehenden Markt- und SEC-Belege für mindestens einen gemeinsamen Bewertungsschluss. Er verlangt eine erneute Champion-F-Preflight-Prüfung in beiden Qualitätsmodi und eine konkrete Lückenliste, falls das Fenster gesperrt bleibt.
+- **Prüfung** Den vorhandenen Task-9.9-Fortsetzungsbefehl gegen CLI und Batch-Manifest geprüft. Für die Formulierung den Champion-Vertrag und die BT-05-Ergebnisse abgeglichen. Der aktive Batch und der Backtest wurden in dieser Aufgabe nicht gestartet.
+- **Nächster Schritt** BT-06 mit den acht Original-Covern und der vorhandenen SIP-Kursbasis ausführen. [Codex-Auftrag](trawalp_backtest_codex_tasks.md#bt-06-champion-f-bewertung-für-sic-7372-qualifizieren)
+
+#### BT-06 – Historische Champion-F-Bewertung für SIC 7372
+
+- **Datum und Git-Stand** 08.12.2026 auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` mit uncommittiertem Starter und Projektstand.
+- **Status** Blockerbericht abgeschlossen. Bewertungsfreigabe `BLOCKED_NO_QUALIFIED_DECISION`. Champion F `NOT_EXECUTED`.
+- **Prüfungen** Acht Original-Cover mit elf Inline-XBRL-Beobachtungen und neun unterschiedlichen Datums-/Klassenwerten geprüft. SEC-Bulk-Archive und SIP-Seiten gegen die Quellhashes abgeglichen. Der native Preflight bestätigte `COMPLETE_WITH_DATA_GAPS`. Der Starter prüfte 155 Sitzungen in beiden Modi und lief auch aus einem anderen Arbeitsverzeichnis. Ruff, drei vorhandene SIC-Tests sowie Ergebnisprüfungen zu den beiden Original-10-K, Handelsschluss, Klassen und Kursabdeckung bestanden.
+- **Ergebnis** Je 0 von 8 bewertbaren Titeln an allen 155 Sitzungen vom 03.01. bis 15.08.2022. Je 474 SIP/all-Sitzungen mit Vorlauf für die acht Aktien und SPY. Ein Alpaca-Basic-Abruf ergänzt nur den fehlenden SIP/raw-Schluss am 03.01. für ATVI, DOMO, MSFT und SPY. DOMO meldete Klasse A und B getrennt. Die numerische SEC-Diagnose zeigt für SPLK an 98 Sitzungen positiven operativen TTM-Cashflow und für SAIL an 39, ohne Überschneidung.
+- **Blocker** Die native Issuer-Shares-Aufnahme benötigt den unabhängigen Nachweis des wirtschaftlichen Aktienumfangs und lesbare Originalshards. Das gebundene Audit protokolliert Windows WinError 5 für alle acht Shards. Der Marktfreigabe fehlen historische Security-Identität und die gemeinsame Basis für Kurs, EPS und Aktienzahl. Companyfacts dient der zeitpunktbezogenen Diagnose.
+- **Nächster Schritt** Adobe und Salesforce als historische Erweiterungskandidaten nach unveränderten Regeln qualifizieren. Ihre Common-Klassen stehen in den zeitgenössischen SEC-13F-Listen. Im SEC-Abgleich weist Adobe 155 von 155, Salesforce 118 von 155 Sitzungen mit positivem operativem TTM-Cashflow aus. Anschließend den Kandidatenbestand vor dem Replay erneut auf gemeinsame zugelassene Bewertungsinputs prüfen.
+- **Evidenz** [Blockerbericht](</G:/TraWalpResearch/import-artifacts/f01-bt06-valuation-2022-v1/report.md>) · [Tagesprüfung mit Quellenbindungen](</G:/TraWalpResearch/import-artifacts/f01-bt06-valuation-2022-v1/result.json>) · [Nativer Preflight](</G:/TraWalpResearch/import-artifacts/f01-task100-champion-sec-rebaseline-v1/cfd060693ec91fb2fb7b/final_report.md>)
+
+#### SEC-NACHTLAUF-20261208 – Historische SEC-Erweiterung per Nachtlauf
+
+- **Datum und Git-Stand** 08.12.2026 auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` im uncommittierten Dokumentationsstand.
+- **Status und Prüfungen** Beratung abgeschlossen. CLI, Warteschlangenreihenfolge und Limits im Originalcode geprüft. Register und Filing-Checkpoints per SQLite schreibgeschützt gelesen. Der Offline-Dry-Run im Codex-Prozess meldete Windows WinError 5 beim gebundenen Snapshot-Verzeichnis. Kein Beschaffungs- oder Processing-Lauf gestartet.
+- **Ergebnis** Batch `5a2a98e7acd853ed` umfasst 40 CIKs und 2.479 verifizierte Originalsets. Im Processing wurden als Momentaufnahme 1.914 offene Filings, 609 qualifizierte und 156 mit Lücken verarbeitete Filings sowie neun DTS-Blocker, 41 Originalsets ohne strukturiertes XBRL und vier technische Evidenzfälle gelesen. Adobe und Salesforce fehlen in den beiden geprüften Arbeitsregistern. Auf G: waren rund 56,2 GiB frei.
+- **Nächster Schritt** Lokal `--execute --next-batch --processing-max-filings 500 --processing-max-runtime-minutes 480` als begrenzten Resume nutzen. Der Runner verarbeitet höchstens einen Batch je Aufruf. Neue Kohortenbildung folgt, sobald kein früherer Batch mehr zur Verarbeitung ansteht. [Task-9.9-Runbook](f01_task99_sec_expansion.md)
+
+#### ADVANCED-METHOD-20261208 – Kapitaleinsatz und Positionszahl erläutert
+
+- **Datum und Git-Stand** 08.12.2026 auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` im uncommittierten Dokumentationsstand.
+- **Status und Prüfungen** Dokumentation abgeschlossen. Portfolio-, Trainings- und Liquiditätslogik im Code geprüft. Kandidatenzahlen und Auswahlen in beiden historischen Ergebnisdateien für 33 gepaarte Monatsperioden nachgezählt. Kein neuer Backtest.
+- **Ergebnis** Je Modell und Monatsperiode fünf gleich gewichtete Titel. Der Entwicklungsvergleich berechnet Renditen auf normiertem Korbgewicht. Der separate Holdout verwendet fiktive 10.000 USD beziehungsweise 2.000 USD je Titel für den Liquiditätsfilter.
+- **Evidenz** [Methodenbeschreibung](trawalp_backtest_codex_tasks.md#kapitaleinsatz-und-zahl-der-positionen)
+
 ## 18. Evidence & Source Index
 
 | Thema | Maßgebliche Quellen |
@@ -1044,7 +1109,7 @@ Die D.10-Baseline prüfte die fünf kleinen Originalseals gegen V2. Historische 
 
 ## 20. Next Recommended Task
 
-**Champion-F-Peer- und Aktienzahlenevidenz für 2022 qualifizieren.** Eine zusammenhängende historische Peergruppe ermitteln und die Aktienzahlbelege aus den SEC-Originalen prüfen. Darauf aufbauend die nötigen Kurs- und Benchmarksegmente binden. [Advanced-Ergebnis und Champion-Preflight](#bt-hist-2022--historischer-advanced-backtest-und-champion-f-preflight)
+**Champion-F-Kandidatenbestand für SIC 7372 erweitern.** Für Adobe und Salesforce die historischen Bewertungsnachweise prüfen, die ursprüngliche Auswahl mit zeitpunktbezogenen Daten neu ermitteln und den Champion-F-Preflight ausführen. Die verbleibenden Advanced-Testlücken bleiben Teil des Zielzeitraums 2021–2026. [BT-06](#bt-06--historische-champion-f-bewertung-für-sic-7372)
 
 **Daten für das erste Advanced-Holdout-Signal vorbereiten.** Eine SEC-Research-Publikation bis zum 31.12.2026 und die zum Signal gültigen Börsen- und Aktienklassenbelege binden. Danach den lokalen Starter erneut ausführen. [Datenlückenliste](</G:/TraWalpResearch/import-artifacts/f01-advanced-holdout-v1/preflight.json>)
 
