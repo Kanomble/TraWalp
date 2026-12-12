@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import f01_task1001_pipeline as pipeline
+from f01_oversized_extraction_repair import repair_cache
 import run_f01_task99 as acquisition
 from f01_readiness_inventory import digest, read_database
 from f01_task1002_state import CHECKED, NO_XBRL, batch_state, summarize
@@ -547,6 +548,22 @@ def execute(
                     reason=result.get("pause_reason"),
                 )
         source, jobs, manifest = bound_batch(root, batch)
+        if worker is launch_worker:
+            processing_lock = research / ".processing.lock"
+            try:
+                with acquisition.stage_lock(processing_lock):
+                    repair_cache(
+                        research,
+                        limit=acquisition.task9.filing.SHARD_LIMIT,
+                        apply=True,
+                        only_accessions={job.filing["filing"].split("/")[-1] for job in jobs},
+                    )
+            except ValueError as exc:
+                return finalize(
+                    root, batch, manifest, source, jobs,
+                    work_state(research, source, jobs), None,
+                    exitcode=3, reason=str(exc),
+                )
         code, result = worker(
             batch, source["manifest_sha256"], max_filings, minutes, review_dts, review_reason
         )

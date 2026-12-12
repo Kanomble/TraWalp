@@ -64,7 +64,13 @@ Der neue Canonical-A-V1-Pfad funktioniert für einen real verifizierten Sieben-E
 
 **BT-06 Ausführung am 08.12.2026.** Auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` im uncommittierten Arbeitsstand ist die Bewertung für die feste SIC-7372-Gruppe an allen 155 Sitzungen in beiden Modi blockiert. Acht SEC-Cover und die SIP-Kursabdeckung sind nachgeprüft. Zusätzlich zeigt die SEC-Diagnose an keinem Stichtag einen positiven operativen Zwölfmonats-Cashflow für SPLK und SAIL gleichzeitig. Champion F bleibt `NOT_EXECUTED`. [BT-06 Ergebnis](#bt-06--historische-champion-f-bewertung-für-sic-7372)
 
+**BT-07 geplant am 12.12.2026.** Auf `SEC-integration` bei `2c2ede43090bce3eda8e7acad6bfbbc97c27965a` im bereits uncommittierten Arbeitsstand ist der nächste Champion-F-Auftrag formuliert. Er prüft Adobe und Salesforce als historische Erweiterung der SIC-7372-Gruppe, qualifiziert Aktienzahlen und Markt-/Security-Evidenz und startet den unveränderten 2022er Backtest nur nach bestandenem Preflight. Noch keine Datenqualifikation oder Simulation ausgeführt. [Auftrag](trawalp_backtest_codex_tasks.md#bt-07--erstes-belegtes-champion-f-backtestfenster-2022)
+
 **SEC-Nachtlauf am 08.12.2026 · SEC-NACHTLAUF-20261208.** Auf `SEC-integration` bei `1903b2dcd4629e9aeadaf57c47ab29527548e6a1` zeigte eine lesende Stichprobe 1.914 offene Filing-Checkpoints im vorhandenen 40-Emittenten-Batch. Die gemeinsame CLI priorisiert dessen Verarbeitung. Die nächste Kohorte mit bis zu 40 weiteren CIKs kann nach abgeschlossenem Processing beim nächsten Aufruf geplant werden. [Prüfung](#sec-nachtlauf-20261208--historische-sec-erweiterung-per-nachtlauf)
+
+**SEC-Processing-Diagnose am 12.12.2026 · TASK99-OVERSIZED-METADATA.** Auf `SEC-integration` bei `2c2ede43090bce3eda8e7acad6bfbbc97c27965a` im bereits uncommittierten Dokumentationsstand ist das Extraction-Shard für `0000065984-21-000096` mit 287.153.768 Byte größer als das unveränderte Reader-Limit von 256 MiB. Der Batch hat 999 Filings ohne fachlichen Checkpoint. Unter 1.560 vorhandenen lokalen Extraction-Shards ist dieses das einzige über dem Limit. Der gemeldete Worker-Status ist `PARTIAL_BLOCKED`. [Diagnose](f01_oversized_metadata_diagnosis.md)
+
+**SEC-Cache-Reparatur am 12.12.2026 · TASK99-OVERSIZED-REPAIR.** Auf `SEC-integration` bei `2c2ede43090bce3eda8e7acad6bfbbc97c27965a` im uncommittierten Arbeitsstand wurde für das betroffene Extraction-JSON eine inhaltsgleiche Kopie mit 265.616.530 Byte erstellt und genau sein Cache-Eintrag umgestellt. Der automatische Batch-Preflight behandelt künftig vergleichbare, verlustfrei kompaktierbare Shards. Drei gezielte Tests bestanden. Reader und Processing blieben in dieser Codex-Windows-Umgebung wegen `WinError 5` bei der Pfadauflösung ungeprüft; 999 Filing-Checkpoints bleiben offen. [Reparatur und Grenzen](f01_oversized_metadata_repair.md)
 
 | Gegenstand | Implementierung | Belegte Validierung | Freigabe oder Grenze |
 | --- | --- | --- | --- |
@@ -94,6 +100,7 @@ Der neue Canonical-A-V1-Pfad funktioniert für einen real verifizierten Sieben-E
 | SEC-Research-Erweiterung | Task 9.9 `IMPLEMENTED` | Zweimal reproduzierter Dry-Run mit 40 CIKs und 2.628 Originalzielen. 105 Fälle getrennt zur Metadaten-/Amendment-Prüfung. | Erster realer Lauf und spätere Nachtplanung separat. Originalbeschaffung im isolierten Research-Scope. [Runner](../scripts/run_f01_task99.py) |
 | SEC-Fundamentaleingänge für Champion F | Task 10.0.1 `IMPLEMENTED` | Historischer Build mit 2.952 gebundenen Filing-Identitäten. Preflight mit publiziertem SQLite-Snapshot ergibt 2.825 Originalintervall-Beobachtungen aus 45 CIKs (`strict`) und 18.501 aus 50 CIKs (`expanded-research`). | Null qualifizierte Issuer-Shares in beiden Modi. Kein gebundenes Markt-/Security-Fenster und kein Backtest. [Aktueller Preflight](</G:/TraWalpResearch/import-artifacts/f01-task100-champion-sec-rebaseline-v1/d28c24782a00d0c9f960/final_report.md>) |
 | Automatisch verkettete SEC-Ingestion | Task 10.0.2 `IMPLEMENTED` | Erster realer Batch mit 2.479 verifizierten Originalen, 138 nicht verfügbaren Originalsets und elf lokalen Reviews veröffentlicht. Der gebundene Processing-Bericht weist 543 Extraktionen und 56 DTS-Blocker aus. | Research-Snapshot des ersten Batches im gebundenen Ingestion-Bericht noch nicht veröffentlicht. [Acquisition-Manifest](</G:/TraWalpResearch/import-artifacts/f01-task99-sec-expansion-v1/batches/5a2a98e7acd853ed/manifest.json>) |
+| Übergröße Extraction-Cache | `IMPLEMENTED` für verlustfreie Kompaktierung vor Task-10.0.2-Processing | Eine reale inhaltsgleiche Kopie unter 256 MiB, Cache-Bindung und drei gezielte Tests geprüft. | Reader und Processing in der regulären PowerShell noch zu bestätigen. [Reparatur](f01_oversized_metadata_repair.md) |
 | Recovery temporärer SEC-Fehler | Task 10.0.2.1 `IMPLEMENTED` | Offline getestete HTTP-Recovery und 404-Diagnose. Reale Diagnose am Ingestion-Lock gestoppt. | Realer Recovery-Aufruf ausstehend. Nach dem gemeldeten Stand sind 17 HTTP-502- und 13 HTTP-504-Fälle Kandidaten. [Runbook](f01_task99_sec_expansion.md) |
 | Historische DTS-Ursachen | Task 10.0.2.2 `COMPLETE_DTS_DIAGNOSIS` | 56 Originalsets und Closure-Bindungen offline nachgeprüft, 17 fehlende Original-URIs. | Lokale Recovery für 14 Filings belegbar. IFRS-Quellen und die Behandlung der 33 HTML-Filings stehen separat aus. [Runbook](f01_task99_sec_expansion.md) |
 | Historische DTS-Recovery | Task 10.0.2.3 und DTS-24 | 14 verifizierte Offline-Arelle-Shards mit 10.894 Rohbeobachtungen. Im aktiven Checkpoint alle 14 `RESEARCH_QUALIFIED`, jeweils mit passendem Shard-Hash. | Neun IFRS- und 33 HTML-Fälle gehören zu den verbleibenden DTS-Blockern. [Recovery-Manifest](</G:/TraWalpResearch/f01-dts23/f25d5817aee5067fc2bb8538/manifest.json>) |
@@ -121,6 +128,10 @@ Historische Strategieaussagen setzen geprüfte Inputs und einen dokumentierten U
 **Advanced Holdout.** Der eigene Starter prüft das vorab versiegelte Modell, das zeitpunktbezogene Anlageuniversum und die Hash-Bindungen der SEC-, Listing- und Kursevidenz. Signal- und Ergebnisdateien werden getrennt gespeichert. Preise aus SIP-Tagesdaten sind als Ausführungsnäherung gekennzeichnet. [Starter und Evidenzvertrag](trawalp_backtest_codex_tasks.md#lokaler-start-und-evidenz)
 
 **Advanced Walk-forward.** Der eigene Starter selektiert zusammenhängende Monatsfenster nur aus der SEC-Feature-Abdeckung. Er bindet Markt-, Security-, Feature-, Runtime- und Code-Evidenz an die Ergebnisgeneration. Für jeden Fold erfolgen Standardisierung und Ridge-Anpassung ausschließlich auf bereits verfügbaren Trainingslabels. Abgeschlossene Fold-Dateien können nach Hash-Prüfung erneut verwendet werden. [Starter](../scripts/run_f01_advanced_walk_forward.py)
+
+**Wiederverwendung des Screeners mit dem neuen Datenbestand.** Task 10.0 verbindet bereits den vorhandenen Screener und das Backtest-Interface über `SecChampionInputs` mit einem schreibgeschützten Research-Datenzugang. Die bestehende operative CLI verwendet beim Standard-Screen die lokale Datenbank und bei `screen --champion` den separaten `LocalInputs`-Pfad. Für eine spätere Anbindung sind Datenquelle und Aktualisierung separat umzuschalten. Der bestehende zusammengesetzte `sync` prüft auf das Canonical-Schema und sperrt diesen Schreibpfad dort. [Research-Adapter](../src/trading_system/research/sec_champion_inputs.py) · [CLI](../src/trading_system/cli.py) · [Sync](../src/trading_system/data/sync.py)
+
+**Task-9.9-Shard-Lesepfad.** Der Offline-Worker speichert das Ergebnis einer lokalen Extraktion im SQLite-Extraction-Cache. Beim späteren Accounting lädt `LocalExtraction.load()` das JSON über den gebundenen SHA-256 und das 256-MiB-Shard-Limit. Der aktuelle Größenblocker entsteht an dieser Leseschranke. Die Task-10.0.2.3-Recovery enthält das betroffene Filing nicht. [Lesepfad](../scripts/f01_task1001_pipeline.py) · [Diagnose](f01_oversized_metadata_diagnosis.md)
 
 | Ebene | Tatsächliche Komponenten | Datenfluss und Grenzen |
 | --- | --- | --- |
@@ -373,7 +384,8 @@ Die [Task-Timeline](</G:/TraWalpResearch/import-artifacts/f01-project-state-base
 | Reihenfolge | Prio und Arbeit | Abhängigkeit und prüfbares Ergebnis | Freigabe / offline |
 | --- | --- | --- | --- |
 | Jetzt | P0 **Research-Datenbank ausbauen** | SEC-Originale und Arelle-Extraktionen für die historische Datenabdeckung weiterverarbeiten. Zeitbezogene Markt-, Aktienzahl- und Security-Evidenz für die Backtests ab 2022 ergänzen. | Qualifizierte Daten im Research-Bestand nutzbar machen. [BT-HIST-2022](trawalp_backtest_codex_tasks.md#bt-hist-2022-nächste-historische-backtests-ab-2022) |
-| Jetzt | P0 **Historischen SIC-7372-Kandidatenbestand erweitern** | Historische Listing-, Aktienzahl- und Bewertungsnachweise für Adobe und Salesforce prüfen. Die Kandidatenauswahl am jeweiligen Entscheidungsschluss mit unveränderten Champion-Regeln neu berechnen. | BT-06 ergibt für die feste Acht an 155 Sitzungen keinen bewertbaren Stichtag. Beide Erweiterungskandidaten haben historische SIC- und 13F-Belege. [BT-06 Ergebnis](#bt-06--historische-champion-f-bewertung-für-sic-7372) |
+| Jetzt | P0 **Task-9.9-Processing begrenzt fortsetzen** | Der Cache verweist auf die geprüfte kompakte Kopie. Den regulären Reader und den Batch-Resume in der TraWalp-PowerShell mit kleinem Filing-Limit prüfen. | Reader-Prüfung in der Codex-Windows-Umgebung durch `WinError 5` bei der Pfadauflösung begrenzt. [Reparatur](f01_oversized_metadata_repair.md) |
+| Jetzt | P0 **BT-07: Champion-F-Fenster 2022 qualifizieren** | Adobe und Salesforce historisch prüfen, zulässige Aktienzahlen und Markt-/Security-Basis für die SIC-7372-Kandidaten binden und den unveränderten Preflight ausführen. Backtest nur bei vollständig belegtem Fenster. | BT-06 ergibt für die feste Acht an 155 Sitzungen keinen bewertbaren Stichtag. Der BT-07-Auftrag ist formuliert, nicht ausgeführt. [BT-07](trawalp_backtest_codex_tasks.md#bt-07--erstes-belegtes-champion-f-backtestfenster-2022) |
 | 0 | P0 **Task 9.6 Offline-Meilenstein** | Quellenabgleich, Shares-Diagnose, SEC- und SPY-Preflights veröffentlicht. [Task-9.6-Manifest](</G:/TraWalpResearch/import-artifacts/f01-task96-historical-acquisition-v1/81950c9139bb87880983c70bd1f89e6d2260ed7880c6583191b0209d6c90fa7e/manifest.json>) | Keine Provideranfrage. |
 | 1 | P0 **Erster autorisierter SPY-Block** | Historische SIP/all-Berechtigung, Aufbewahrung und Backup klären. 2016er Block mit Rohseiten und Checkpoints ausführen. [Task-9.6-Runbook](f01_task96_historical_acquisition_runbook.md) | Separate Genehmigung. |
 | 2 | P0 **Task 9.6 Security und Issuer-Daily** | Epochen, Actions und Exits klären. Daily-Plan darauf begrenzen. [Task-9.5-Audit](f01_task95_historical_data_readiness.md) | Separate Autorisierung je Datenblock. |
@@ -1063,6 +1075,51 @@ Historische Task-IDs und Commit-/Auditbindungen stehen in der [vollständigen Ti
 - **Status und Prüfungen** Dokumentation abgeschlossen. Portfolio-, Trainings- und Liquiditätslogik im Code geprüft. Kandidatenzahlen und Auswahlen in beiden historischen Ergebnisdateien für 33 gepaarte Monatsperioden nachgezählt. Kein neuer Backtest.
 - **Ergebnis** Je Modell und Monatsperiode fünf gleich gewichtete Titel. Der Entwicklungsvergleich berechnet Renditen auf normiertem Korbgewicht. Der separate Holdout verwendet fiktive 10.000 USD beziehungsweise 2.000 USD je Titel für den Liquiditätsfilter.
 - **Evidenz** [Methodenbeschreibung](trawalp_backtest_codex_tasks.md#kapitaleinsatz-und-zahl-der-positionen)
+
+#### SEC-SCREEN-INTEGRATION-20261208 – Wiederverwendung des Trading-Systems
+
+- **Datum und Git-Stand** 08.12.2026 auf `SEC-integration` bei `2c2ede43090bce3eda8e7acad6bfbbc97c27965a` im uncommittierten Dokumentationsstand.
+- **Status und Prüfungen** Architekturfrage anhand der CLI-Einstiegspunkte, Screener-Reader, des Task-10.0-Adapters und des Canonical-Guards beantwortet. `git diff --check` geprüft. Es wurde kein Sync, Screen oder Cutover ausgeführt.
+- **Ergebnis** Screener und Engine haben einen bestehenden Research-Anbindungspunkt. Die operative Nutzung der neuen Quelle benötigt einen expliziten Datenpfad und unabhängige Freigabe. Research und historische Backtests bleiben der aktuelle Arbeitsumfang.
+- **Späterer Schritt** Den Anschluss zunächst mit einem veröffentlichten Snapshot und qualifizierter Security-/Marktevidenz in einem isolierten historischen Screen oder Replay vergleichen. Den Schreibpfad für laufende SEC-/Markt-Aktualisierungen gesondert anbinden.
+
+#### TASK99-OVERSIZED-METADATA – Diagnose des Task-99-Processing-Stopps
+
+- **Datum und Git-Stand** 12.12.2026 auf `SEC-integration` bei `2c2ede43090bce3eda8e7acad6bfbbc97c27965a`; der Projektstand war bereits vor der Diagnose uncommittet geändert.
+- **Status und Ziel** Diagnose abgeschlossen. Der vom Nutzer gemeldete Processing-Lauf endete mit `PARTIAL_BLOCKED` und `OVERSIZED_METADATA` für `0000007323/0000065984-21-000096`.
+- **Änderungen** Ausschließlich Diagnosedokument und dieser Projektstand. Weder Code noch Research-Artefakte, Checkpoints, Manifeste oder Seals geändert.
+- **Prüfungen** Git-HEAD und Arbeitsstand gelesen. SQLite-Checkpoint schreibgeschützt abgefragt. Shard-Größe, SHA-256, gespeicherte Cache-Bindung und DTS-Closure geprüft. Shard als JSON strukturell untersucht und alle 1.560 vorhandenen lokalen Extraction-Shards nach Größe inventarisiert. Die 14 in Task 10.0.2.3 referenzierten Shards anhand ihrer Manifestpfade gezählt und gemessen. Keine Tests, Downloads, Arelle-, Accounting- oder Processing-Läufe ausgeführt.
+- **Ergebnis** Das betroffene Shard hat 287.153.768 Byte und SHA-256 `a8dceea37445f3813db0d360da7ed7cd6f005a92b702a00368421271263d7f81`. Der Reader akzeptiert höchstens 268.435.456 Byte. Im Batch stehen 999 Filings ohne fachlichen Checkpoint, einschließlich dieses Filings. Kein weiteres vorhandenes Shard im aktiven lokalen Cache überschreitet das Limit.
+- **Blocker** Die ursprünglichen SEC-Originaldateien konnten wegen `PermissionError [Errno 13]` nicht erneut byteweise geprüft werden. Der JSON-Status `EXTRACTION_COMPLETE`, 10.548 eindeutige Fact-IDs und die gespeicherten Hash-Bindungen belegen Struktur und Integrität des vorhandenen Shards, aber keine neue fachliche Accounting-Zulassung.
+- **Nächster Schritt** Artefaktspezifische kompakte Kopie des JSON mit Inhaltsvergleich und neuem Hash in einem getrennten Task prüfen. Rechnerische Größe 265.616.530 Byte, knapp unter dem bestehenden Limit. Nur den betroffenen Cache-Eintrag kontrolliert umstellen und danach den Reader prüfen. [Diagnose](f01_oversized_metadata_diagnosis.md)
+
+#### TASK99-OVERSIZED-REPAIR – Verlustfreie Cache-Reparatur und künftiger Batch-Preflight
+
+- **Datum:** 2026-12-12
+- **Git-Stand:** `SEC-integration`, HEAD `2c2ede43090bce3eda8e7acad6bfbbc97c27965a`; uncommittierter Arbeitsstand, einschließlich vorbestehender Projektdokumentation.
+- **Status:** PARTIAL
+- **Ziel:** Den belegten Größenblocker beheben und gleichartige gecachte Shards vor künftigen Batchläufen kontrolliert behandeln.
+- **Änderungen:** Neuer hash- und inhaltsgeprüfter Kompaktierungspfad mit transaktionaler Extraction-Cache-Umstellung. Der Task-10.0.2-Orchestrator prüft die Cache-Shards des ausgewählten Batches vor dem Worker unter dem Processing-Lock. Ein eigener Check-/Apply-Aufruf und ein Runbook dokumentieren die Reparatur. Das ursprüngliche Shard, das Reader-Limit und historische Seals blieben unverändert.
+- **Tests:** Drei gezielte Offline-Tests bestanden. Reale Check-/Apply-Prüfung ergab genau eine Kopie mit 265.616.530 Byte und SHA-256 `18d8e709e7d40bfb1d35dcfef3a77e53bb63957a8193b5ea4a3772520ed0f77a`; Folgecheck null Kandidaten. Der normale Reader und 12 bestehende Ingestion-Tests scheiterten in dieser Codex-Windows-Umgebung bei `Path.resolve(strict=True)` mit `WinError 5` in ihren Verzeichnissen; der erste Testversuch traf zusätzlich auf einen zu langen Standard-Temp-Pfad.
+- **Ergebnis:** Die Cache-Zeile zeigt auf die geprüfte kompakte Kopie. Der Filing-Checkpoint und die 999 offenen Filings sind unverändert. Kein SEC-Download, keine Arelle-Extraktion und kein Processing- oder Accounting-Lauf.
+- **Neue Blocker:** Operative Reader- und Processing-Fortsetzung in dieser Sitzung nicht nachgewiesen; lokale Windows-Pfadauflösung verweigert den Zugriff. Die automatische Freigabeprüfung lehnte das Entfernen des synthetischen Testverzeichnisses `.tmp-oversized-tests` als `blocked by policy` ab.
+- **Geschlossene Blocker:** Der gespeicherte Cache-Verweis zeigt nicht mehr auf ein Shard oberhalb des 256-MiB-Limits.
+- **Nächster Schritt:** Den regulären Task-9.9-Batchlauf in der TraWalp-PowerShell mit kleinem Processing-Limit fortsetzen und Reader, Filing-Checkpoint sowie eventuelle Folgeblocker prüfen.
+- **Evidenz:** [Reparatur-Runbook](f01_oversized_metadata_repair.md), [Implementierung](../scripts/f01_oversized_extraction_repair.py), [gezielte Tests](../tests/test_f01_oversized_extraction_repair.py).
+
+#### BT-07-PLAN – Erstes belegtes Champion-F-Backtestfenster 2022
+
+- **Datum:** 2026-12-12
+- **Git-Stand:** `SEC-integration`, HEAD `2c2ede43090bce3eda8e7acad6bfbbc97c27965a`; uncommittierter Arbeitsstand mit vorbestehenden Änderungen.
+- **Status:** COMPLETED für die Aufgabenformulierung.
+- **Ziel:** Den nächsten ausführbaren Schritt zum Champion-F-Research-Backtest auf Grundlage von BT-06 festlegen.
+- **Änderungen:** BT-07 als bedingten 2022er Backtestauftrag in der Taskliste ergänzt. Der Auftrag priorisiert Adobe und Salesforce als historische Erweiterungskandidaten, verlangt stichtagsbezogene Aktienzahlen und Markt-/Security-Nachweise und trennt bestandenen Preflight von einem Blockerbericht. Status und Roadmap wurden aktualisiert.
+- **Tests:** Projektstand, BT-06-Originalbericht sowie Champion-F- und Task-10.0.4-Verträge gelesen und abgeglichen; `git diff --check` geprüft. Keine Datenverarbeitung und keine Simulation ausgeführt.
+- **Ergebnis:** Ein abgegrenzter BT-07-Auftrag mit den möglichen Ausgängen `BACKTEST_EXECUTED` und `BLOCKED_NO_QUALIFIED_WINDOW` liegt vor.
+- **Neue Blocker:** Keine neuen; BT-06 weist fehlende zugelassene Bewertungsinputs, Aktienzahlen und Markt-/Security-Bindungen nach.
+- **Geschlossene Blocker:** Keine.
+- **Nächster Schritt:** BT-07 ausführen und bei bestandenem Preflight den ersten gebundenen Champion-F-Research-Backtest für 2022 erstellen.
+- **Evidenz:** [BT-07-Auftrag](trawalp_backtest_codex_tasks.md#bt-07--erstes-belegtes-champion-f-backtestfenster-2022), [BT-06-Bericht](</G:/TraWalpResearch/import-artifacts/f01-bt06-valuation-2022-v1/report.md>).
 
 ## 18. Evidence & Source Index
 
